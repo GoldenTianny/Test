@@ -55,6 +55,20 @@
     .btns .main { background: var(--red); color: #fff; }
     .end { text-align: center; font-size: 17px; line-height: 1.9; margin: 34px 0 4px; }
     .end b { font-size: 20px; }
+    .songs { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .song { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; font-family: inherit; font-size: 14px; font-weight: 700;
+      color: var(--red); background: rgba(255,255,255,.7); border: 1px solid rgba(142,16,24,.4); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+    .song i { font-style: normal; font-weight: 400; font-size: 12px; color: var(--sub); margin-left: auto; }
+    .song i { white-space: nowrap; }
+    .song i::after { content: " 악보 ›"; }
+    .lb { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; flex-direction: column; }
+    .lb.open { display: flex; }
+    .lb-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; color: #fff; font-size: 14px; font-weight: 700; }
+    .lb-top button { font-family: inherit; font-size: 14px; padding: 6px 14px; border-radius: 16px; border: 1px solid #fff; background: none; color: #fff; }
+    .lb-body { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; display: flex; }
+    .lb-body img { margin: auto; width: 100%; max-width: 900px; height: auto; background: #fff; }
+    .lb-body.zoom img { width: 200%; max-width: none; }
+    .lb-tip { color: #bbb; font-size: 12px; text-align: center; padding: 8px; }
     .msg { text-align: center; font-size: 13px; min-height: 18px; margin-top: 8px; }
   </style>
 </head>
@@ -88,7 +102,11 @@
       <h2>순 서</h2>
       <div>
         <div class="row"><span class="no">1</span><span class="what"><b>사회</b><small>김태한</small></span><span class="min">3분</span></div>
-        <div class="row"><span class="no">2</span><span class="what"><b>준비찬양</b><small>신현상</small></span><span class="min">7분 · 2곡</span></div>
+        <div class="row"><span class="no">2</span><span class="what"><b>준비찬양</b><small>신현상</small>
+          <span class="songs">
+            <button class="song" data-img="hymn-115.png" data-title="기쁘다 구주 오셨네 (새찬송가 115장)">🎵 기쁘다 구주 오셨네 <i>115장</i></button>
+            <button class="song" data-img="hymn-123.png" data-title="저 들 밖에 한밤중에 (새찬송가 123장)">🎵 저 들 밖에 한밤중에 <i>123장</i></button>
+          </span></span><span class="min">7분 · 2곡</span></div>
         <div class="row"><span class="no">3</span><span class="what"><b>피아노 연주</b><small>우장희(소개), 김의동(콩쿨 준비곡)</small></span><span class="min">30분</span></div>
         <div class="row"><span class="no">4</span><span class="what"><b>스킷 ‘The Gold’</b><small>우장희, 고은찬</small></span><span class="min">5분</span></div>
         <div class="row"><span class="no">5</span><span class="what"><b>솔로 찬양 ‘오 거룩한 밤’</b><small>신현상</small></span><span class="min">5분</span></div>
@@ -130,7 +148,25 @@
       <div class="msg" id="msg"></div>
     </div>
   </div>
+  <!-- 악보 크게 보기 -->
+  <div class="lb" id="lb" role="dialog" aria-modal="true">
+    <div class="lb-top"><span id="lbTitle"></span><button id="lbClose">닫기 ✕</button></div>
+    <div class="lb-body" id="lbBody"><img id="lbImg" alt=""></div>
+    <div class="lb-tip">두 번 톡 치면 더 크게 · 손가락으로 벌려서 확대해도 돼요</div>
+  </div>
   <script>
+    // 찬양 악보: 누르면 화면 가득 크게
+    const lb = document.getElementById("lb"), lbBody = document.getElementById("lbBody"), lbImg = document.getElementById("lbImg");
+    document.querySelectorAll(".song").forEach(b => b.addEventListener("click", () => {
+      lbImg.src = b.dataset.img; lbImg.alt = b.dataset.title + " 악보";
+      document.getElementById("lbTitle").textContent = b.dataset.title;
+      lbBody.classList.remove("zoom"); lb.classList.add("open"); document.body.style.overflow = "hidden";
+      try { history.pushState({ lb: 1 }, ""); } catch (e) {}
+    }));
+    const closeLb = () => { lb.classList.remove("open"); document.body.style.overflow = ""; };
+    document.getElementById("lbClose").addEventListener("click", () => { if (history.state && history.state.lb) history.back(); else closeLb(); });
+    addEventListener("popstate", closeLb);
+    lbImg.addEventListener("dblclick", () => lbBody.classList.toggle("zoom"));
     // 초대장 공유: 휴대폰 공유창(카카오톡 등) → 안 되면 주소 복사
     document.getElementById("share").addEventListener("click", async () => {
       const url = "https://goldentianny.github.io/Test/xmas/", msg = document.getElementById("msg");

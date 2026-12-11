@@ -123,6 +123,16 @@
     .xm-memos { margin-top: 4px; }
     .xm-memo { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; line-height: 1.5; color: #5b3a3a; padding: 3px 0 3px 8px; border-left: 2px solid rgba(142,16,24,.35); margin-top: 3px; }
     .xm-memo span { flex: 1; }
+    .xm-song { flex: 1; text-align: left; font: inherit; font-size: 13px; font-weight: 700; color: #8e1018; background: rgba(255,255,255,.7);
+      border: 1px solid rgba(142,16,24,.35); border-radius: 6px; padding: 5px 8px; cursor: pointer; }
+    .lb { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.88); display: none; flex-direction: column; }
+    .lb.open { display: flex; }
+    .lb-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; color: #fff; font-size: 14px; font-weight: 700; }
+    .lb-top button { font-size: 14px; padding: 6px 14px; border-radius: 16px; border: 1px solid #fff; background: none; color: #fff; }
+    .lb-body { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; display: flex; }
+    .lb-body img { margin: auto; width: 100%; max-width: 900px; height: auto; background: #fff; }
+    .lb-body.zoom img { width: 200%; max-width: none; }
+    .lb-tip { color: #bbb; font-size: 12px; text-align: center; padding: 8px; }
     .xm-x { border: none; background: none; color: #a3121b; font-size: 12px; padding: 0 2px; margin-left: 4px; cursor: pointer; }
     .xm-add { font-size: 12px; padding: 3px 10px; border: 1px dashed #a3121b; color: #a3121b; background: #fff; border-radius: 14px; margin-top: 4px; cursor: pointer; }
     .xm-chips .xm-add { margin-top: 0; }
@@ -568,6 +578,20 @@
     }
     const isNameLineSimple = l => { const t = (l || "").trim(); return /^[A-Z가-힣]{1,4}팀\s*[은는:：]?/.test(t) || /^(?:[^,，\s]{1,8}\s*[,，]\s*)+[^,，\s]{1,8}$/.test(t); };
     const joinNames = (prefix, names) => (prefix ? prefix + "은 " : "") + names.join(",");
+    // 악보 (초청 페이지와 같은 파일)
+    const HYMNS = { "115": "../xmas/hymn-115.png", "123": "../xmas/hymn-123.png" };
+    function openScore(src, title) {
+      let lb = $("scoreLb");
+      if (!lb) {
+        lb = el2("div", "lb"); lb.id = "scoreLb";
+        lb.innerHTML = '<div class="lb-top"><span class="lb-t"></span><button type="button">닫기 ✕</button></div><div class="lb-body"><img alt=""></div><div class="lb-tip">두 번 톡 치면 더 크게 · 손가락으로 벌려서 확대해도 돼요</div>';
+        document.body.append(lb);
+        lb.querySelector("button").addEventListener("click", () => { lb.classList.remove("open"); document.body.style.overflow = ""; });
+        lb.querySelector("img").addEventListener("dblclick", () => lb.querySelector(".lb-body").classList.toggle("zoom"));
+      }
+      lb.querySelector(".lb-t").textContent = title; lb.querySelector("img").src = src; lb.querySelector("img").alt = title + " 악보";
+      lb.querySelector(".lb-body").classList.remove("zoom"); lb.classList.add("open"); document.body.style.overflow = "hidden";
+    }
     function renderXmas(box, lines, edit) {
       const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
       let sec = null, list = null, no = 0, lastRow = null;
@@ -580,7 +604,11 @@
         if (!sec) newSec("");
         // 순서 아래 메모 ("> 내용")
         if (/^>/.test(line) && lastRow) {
-          const memo = el("div", "xm-memo"); memo.append(el("span", null, line.replace(/^>\s*/, "")));
+          const memo = el("div", "xm-memo"), mt = line.replace(/^>\s*/, ""), hy = mt.match(/새찬송가\s*(\d+)\s*장/);
+          if (hy && HYMNS[hy[1]]) {   // 악보가 있는 찬양은 눌러서 크게 보기
+            const sb = el("button", "xm-song", "🎵 " + mt + " · 악보"); sb.type = "button";
+            sb.addEventListener("click", () => openScore(HYMNS[hy[1]], mt)); memo.append(sb);
+          } else memo.append(el("span", null, mt));
           if (edit) memo.append(addBtn("✕", "xm-x", () => { if (confirm("이 메모를 지울까요?")) saveXmas(L => L.splice(i, 1), "메모를 지웠어요"); }));
           lastRow.memos.append(memo); lastRow.last = i; return;
         }
