@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
   <title>솔져팀</title>
   <meta name="description" content="솔져팀 함께 기도해요">
   <meta property="og:type" content="website">
@@ -62,6 +63,21 @@
     .menu-btn.xmas { border-color: #a3121b; color: #a3121b; }
     /* 크리스마스 교제 */
     .xm-img { display: block; width: 100%; height: auto; margin: 14px 0 4px; border-radius: 8px; }
+    /* 초대장 카드: 그림 윗부분 + 같은 종이 질감을 이어 붙인 아래쪽에 순서 */
+    .xm-card { margin: 14px 0 4px; border-radius: 8px; overflow: hidden; background: #f1efeb url(xmas-paper.webp) repeat-y center top / 100% auto;
+      box-shadow: 0 1px 6px rgba(0,0,0,.12); font-family: "Noto Serif KR", "Nanum Myeongjo", serif; color: #8e1018; }
+    .xm-card > img { display: block; width: 100%; height: auto; }
+    .xm-card-body { padding: 0 7% 26px; }
+    .xm-card .xm-sec { margin: 0; }
+    .xm-card .xm-sec h2 { display: none; }
+    .xm-card .xm-when { text-align: center; color: #8e1018; font-size: 14px; margin: -4px 0 10px; }
+    .xm-card .xm-sub { text-align: center; color: #8e1018; letter-spacing: 6px; font-size: 15px; margin: 6px 0 8px; }
+    .xm-card .xm-prog { border-top: 1px solid rgba(142,16,24,.5); }
+    .xm-card .xm-row { border-bottom: 1px solid rgba(142,16,24,.18); padding: 8px 0; }
+    .xm-card .xm-no { background: none; color: #8e1018; border: 1px solid #8e1018; width: 20px; height: 20px; font-size: 11px; }
+    .xm-card .xm-what b { color: #8e1018; font-size: 15px; }
+    .xm-card .xm-what small { color: #5b3a3a; }
+    .xm-card .xm-total { text-align: center; color: #8e1018; }
     .xm-sec { margin: 20px 0 0; }
     .xm-sec h2 { font-size: 17px; color: #a3121b; margin: 0 0 6px; }
     .xm-when { font-size: 15px; font-weight: 700; margin: 0 0 12px; }
@@ -227,7 +243,6 @@
       <h1>🎄 크리스마스 교제</h1>
       <div class="btns"><button id="xmasHome">홈</button></div>
     </header>
-    <img class="xm-img" src="xmas.webp" alt="Christmas Party 초대장 — 12월 19일 오전 10시, 비전센터 1층 마태실">
     <div id="xmasBody"><div class="status">불러오는 중…</div></div>
   </section>
 
@@ -373,9 +388,19 @@
       body.innerHTML = '<div class="status">불러오는 중…</div>';
       let res = null;
       try { res = await rpc("get_page", { p_key: "xmas2026" }); } catch (e) {}
-      if (!res || !res.ok || !res.body) { body.innerHTML = '<div class="status">아직 내용이 준비되지 않았어요.</div>'; return; }
+      if (!res || !res.ok || !res.body) {
+        body.innerHTML = '<img class="xm-img" src="xmas.webp" alt="크리스마스 초대장"><div class="status">순서가 아직 준비되지 않았어요.</div>'; return;
+      }
       body.innerHTML = "";
-      renderXmas(body, res.body);
+      // 첫 묶음(교제 계획·순서)은 초대장 안에, 나머지(기도제목)는 그 아래에
+      const card = document.createElement("div"); card.className = "xm-card";
+      card.innerHTML = '<img src="xmas-top.webp" alt="Christmas Party 초대장 — 12월 19일 토요일 오전 10시, 비전센터 1층 마태실"><div class="xm-card-body"></div>';
+      body.append(card);
+      const tmp = document.createElement("div");
+      renderXmas(tmp, res.body);
+      const secs = [...tmp.children];
+      if (secs[0]) card.querySelector(".xm-card-body").append(secs[0]);
+      secs.slice(1).forEach(x => body.append(x));
     }
     function renderXmas(box, text) {
       const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
