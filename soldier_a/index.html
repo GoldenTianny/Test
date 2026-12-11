@@ -102,6 +102,20 @@
     .xm-names-h { font-size: 13px; font-weight: 700; color: #a3121b; margin: 6px 0 4px; }
     .xm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .xm-chips span { font-size: 14px; padding: 4px 10px; border: 1px solid #d9b3b3; border-radius: 14px; background: #fff; }
+    .cm { margin: 6px 0 40px; }
+    .cm-h { font-size: 17px; font-weight: 700; color: #a3121b; margin-bottom: 8px; }
+    .cm-n { font-size: 13px; color: #777; font-weight: 400; }
+    .cm-item { padding: 10px 2px; border-bottom: 1px solid #eee; }
+    .cm-top { display: flex; align-items: baseline; gap: 8px; }
+    .cm-top b { font-size: 14px; }
+    .cm-top small { font-size: 12px; color: #999; }
+    .cm-del { margin-left: auto; font-size: 11px; padding: 2px 8px; }
+    .cm-text { font-size: 15px; line-height: 1.6; margin-top: 3px; white-space: pre-wrap; word-break: break-word; }
+    .cm-empty { color: #999; font-size: 14px; padding: 12px 0; }
+    .cm-form { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .cm-form input, .cm-form textarea { font: inherit; font-size: 15px; padding: 10px; border: 1px solid #bbb; border-radius: 8px; }
+    .cm-form textarea { min-height: 80px; resize: vertical; }
+    .cm-msg { font-size: 13px; color: #d33; min-height: 16px; }
     .xm-invite { margin: 26px 0 30px; padding: 16px; border: 2px dashed #a3121b; border-radius: 10px; background: #fff8f6; }
     .xm-invite > b { color: #a3121b; font-size: 16px; }
     .xm-invite p { font-size: 14px; line-height: 1.7; margin: 6px 0 12px; color: #444; }
@@ -405,7 +419,7 @@
       try { res = await rpc("get_page", { p_key: "xmas2026" }); } catch (e) {}
       if (!res || !res.ok || !res.body) {
         body.innerHTML = '<img class="xm-img" src="xmas.webp" alt="크리스마스 초대장"><div class="status">순서가 아직 준비되지 않았어요.</div>';
-        body.append(inviteBox()); return;
+        body.append(inviteBox(), commentBox("xmas2026")); return;
       }
       body.innerHTML = "";
       // 첫 묶음(교제 계획·순서)은 초대장 안에, 나머지(기도제목)는 그 아래에
@@ -426,9 +440,60 @@
         }
       }
       secs.slice(1).forEach(x => body.append(x));
-      body.append(inviteBox());
+      body.append(inviteBox(), commentBox("xmas2026"));
     }
     const el2 = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+    // ---------- 댓글 (팀 비밀번호로 읽고 쓰기, 20초마다 새 댓글 확인) ----------
+    let cmTimer = null;
+    const cmTokens = () => { try { return JSON.parse(store.get("soldier.ctok") || "{}"); } catch (e) { return {}; } };
+    function commentBox(key) {
+      const d = el2("div", "cm");
+      d.innerHTML = '<div class="cm-h">💬 댓글 <span class="cm-n"></span></div><div class="cm-list"><div class="status">불러오는 중…</div></div>' +
+        '<div class="cm-form"><input class="cm-name" maxlength="20" placeholder="이름"><textarea class="cm-body" maxlength="1000" placeholder="응원이나 준비 상황을 남겨 주세요"></textarea>' +
+        '<button class="primary cm-send">댓글 남기기</button><div class="cm-msg"></div></div>';
+      const name = d.querySelector(".cm-name"), text = d.querySelector(".cm-body"), msg = d.querySelector(".cm-msg"), send = d.querySelector(".cm-send");
+      name.value = store.get("soldier.name") || "";
+      const load = async () => {
+        let res = null; try { res = await rpc("list_comments", { p_key: key }); } catch (e) {}
+        const list = d.querySelector(".cm-list");
+        if (!res || !res.ok) { list.innerHTML = '<div class="status">댓글을 불러오지 못했어요.</div>'; return; }
+        const toks = cmTokens(), cs = res.comments || [];
+        d.querySelector(".cm-n").textContent = cs.length ? cs.length + "개" : "";
+        list.innerHTML = cs.length ? "" : '<div class="cm-empty">첫 댓글을 남겨 주세요 🙂</div>';
+        cs.forEach(c => {
+          const it = el2("div", "cm-item"), top = el2("div", "cm-top"), b = el2("b"), when = el2("small");
+          b.textContent = c.author; const t = new Date(c.at);
+          when.textContent = (t.getMonth() + 1) + "/" + t.getDate() + " " + String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
+          top.append(b, when);
+          if (toks[c.id] || res.admin) {
+            const del = el2("button", "cm-del"); del.textContent = "삭제";
+            del.addEventListener("click", async () => {
+              if (!confirm("이 댓글을 지울까요?")) return;
+              let r = null; try { r = await rpc("delete_comment", { p_id: c.id, p_token: toks[c.id] || "" }); } catch (e) {}
+              if (r && r.ok) { const tk = cmTokens(); delete tk[c.id]; store.set("soldier.ctok", JSON.stringify(tk)); load(); } else toast("지우지 못했어요");
+            });
+            top.append(del);
+          }
+          const p = el2("div", "cm-text"); p.textContent = c.body;
+          it.append(top, p); list.append(it);
+        });
+      };
+      send.addEventListener("click", async () => {
+        if (!name.value.trim()) { msg.textContent = "이름을 적어 주세요"; name.focus(); return; }
+        if (!text.value.trim()) { msg.textContent = "내용을 적어 주세요"; text.focus(); return; }
+        send.disabled = true; msg.textContent = "";
+        let r = null; try { r = await rpc("add_comment", { p_key: key, p_author: name.value.trim(), p_body: text.value.trim() }); } catch (e) {}
+        send.disabled = false;
+        if (!r || !r.ok) { msg.textContent = "남기지 못했어요. 잠시 후 다시 해 주세요."; return; }
+        store.set("soldier.name", name.value.trim());
+        const tk = cmTokens(); tk[r.id] = r.token; store.set("soldier.ctok", JSON.stringify(tk));
+        text.value = ""; load();
+      });
+      load();
+      clearInterval(cmTimer);
+      cmTimer = setInterval(() => { if (!document.hidden && document.body.contains(d) && !$("xmas").classList.contains("hide")) load(); else if (!document.body.contains(d)) clearInterval(cmTimer); }, 20000);
+      return d;
+    }
     // 맨 아래: 초청용 공개 페이지 (비밀번호 없이 누구나 볼 수 있음)
     const INVITE_URL = "https://goldentianny.github.io/Test/xmas/";
     function inviteBox() {
