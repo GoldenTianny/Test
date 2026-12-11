@@ -94,6 +94,13 @@
     .xm-pray li { margin: 0 0 10px; line-height: 1.7; }
     .xm-pray .ref { color: #a3121b; font-size: 13px; white-space: nowrap; }
     .xm-p { margin: 0 0 6px; line-height: 1.7; }
+    .xm-invite { margin: 26px 0 30px; padding: 16px; border: 2px dashed #a3121b; border-radius: 10px; background: #fff8f6; }
+    .xm-invite > b { color: #a3121b; font-size: 16px; }
+    .xm-invite p { font-size: 14px; line-height: 1.7; margin: 6px 0 12px; color: #444; }
+    .xm-inv-btns { display: flex; gap: 8px; }
+    .xm-inv-btns a, .xm-inv-btns button { flex: 1; text-align: center; padding: 11px 6px; font-size: 14px; font-weight: 700; border-radius: 8px; text-decoration: none; }
+    .xm-inv-btns a.primary { background: #a3121b; border: 1px solid #a3121b; color: #fff; }
+    .xm-inv-msg { font-size: 13px; color: #a3121b; margin-top: 8px; min-height: 16px; }
     .menu-btn.soon { border-style: dashed; border-color: #bbb; color: #bbb; cursor: default; font-weight: 400; font-size: 14px; }
 
     /* 타임라인 */
@@ -389,7 +396,8 @@
       let res = null;
       try { res = await rpc("get_page", { p_key: "xmas2026" }); } catch (e) {}
       if (!res || !res.ok || !res.body) {
-        body.innerHTML = '<img class="xm-img" src="xmas.webp" alt="크리스마스 초대장"><div class="status">순서가 아직 준비되지 않았어요.</div>'; return;
+        body.innerHTML = '<img class="xm-img" src="xmas.webp" alt="크리스마스 초대장"><div class="status">순서가 아직 준비되지 않았어요.</div>';
+        body.append(inviteBox()); return;
       }
       body.innerHTML = "";
       // 첫 묶음(교제 계획·순서)은 초대장 안에, 나머지(기도제목)는 그 아래에
@@ -401,6 +409,21 @@
       const secs = [...tmp.children];
       if (secs[0]) card.querySelector(".xm-card-body").append(secs[0]);
       secs.slice(1).forEach(x => body.append(x));
+      body.append(inviteBox());
+    }
+    // 맨 아래: 초청용 공개 페이지 (비밀번호 없이 누구나 볼 수 있음)
+    const INVITE_URL = "https://goldentianny.github.io/Test/xmas/";
+    function inviteBox() {
+      const d = document.createElement("div"); d.className = "xm-invite";
+      d.innerHTML = '<b>💌 초청용 페이지</b>' +
+        '<p>새로 초대할 형제들에게 보낼 페이지예요.<br><b>이 페이지는 비밀번호 없이 누구나 볼 수 있어요.</b> (순서와 맡은 사람 이름도 보여요)</p>' +
+        '<div class="xm-inv-btns"><a class="primary" href="../xmas/">초청 페이지 열기</a><button type="button">링크 보내기</button></div><div class="xm-inv-msg"></div>';
+      d.querySelector("button").addEventListener("click", async () => {
+        const m = d.querySelector(".xm-inv-msg");
+        if (navigator.share) { try { await navigator.share({ title: "크리스마스 교제에 초대합니다", url: INVITE_URL }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+        try { await navigator.clipboard.writeText(INVITE_URL); m.textContent = "링크를 복사했어요. 카카오톡에 붙여넣기 하세요."; } catch (e) { m.textContent = INVITE_URL; }
+      });
+      return d;
     }
     function renderXmas(box, text) {
       const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
