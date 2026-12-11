@@ -116,6 +116,16 @@
     .cm-form input, .cm-form textarea { font: inherit; font-size: 15px; padding: 10px; border: 1px solid #bbb; border-radius: 8px; }
     .cm-form textarea { min-height: 80px; resize: vertical; }
     .cm-msg { font-size: 13px; color: #d33; min-height: 16px; }
+    .xm-editbar { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; }
+    .xm-editbar button { font-size: 13px; padding: 7px 12px; }
+    .xm-editbar button.on { background: #a3121b; border-color: #a3121b; color: #fff; }
+    .xm-editmsg { font-size: 12px; color: #a3121b; }
+    .xm-memos { margin-top: 4px; }
+    .xm-memo { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; line-height: 1.5; color: #5b3a3a; padding: 3px 0 3px 8px; border-left: 2px solid rgba(142,16,24,.35); margin-top: 3px; }
+    .xm-memo span { flex: 1; }
+    .xm-x { border: none; background: none; color: #a3121b; font-size: 12px; padding: 0 2px; margin-left: 4px; cursor: pointer; }
+    .xm-add { font-size: 12px; padding: 3px 10px; border: 1px dashed #a3121b; color: #a3121b; background: #fff; border-radius: 14px; margin-top: 4px; cursor: pointer; }
+    .xm-chips .xm-add { margin-top: 0; }
     .xm-invite { margin: 26px 0 30px; padding: 16px; border: 2px dashed #a3121b; border-radius: 10px; background: #fff8f6; }
     .xm-invite > b { color: #a3121b; font-size: 16px; }
     .xm-invite p { font-size: 14px; line-height: 1.7; margin: 6px 0 12px; color: #444; }
@@ -411,23 +421,39 @@
     // 순서·기도제목 글은 이름이 들어 있어서 공개 사이트가 아니라 서버(비밀번호 확인 후)에서 받아와요.
     // 글 모양: "(트리) 제목" / "(손바닥) 제목" = 큰 제목, "[순서]" = 작은 제목,
     //          "역할: 사람(…)(n분)" = 순서 한 줄, "- …" = 기도제목 한 줄
+    // 현황판 상태: 글 줄들 + 서버 버전(동시에 고칠 때 덮어쓰기 방지)
+    let XM = { lines: [], ver: null, edit: false };
     async function showXmas() {
       show("xmas");
       const body = $("xmasBody");
       body.innerHTML = '<div class="status">불러오는 중…</div>';
       let res = null;
       try { res = await rpc("get_page", { p_key: "xmas2026" }); } catch (e) {}
+      body.innerHTML = "";
       if (!res || !res.ok || !res.body) {
         body.innerHTML = '<img class="xm-img" src="xmas.webp" alt="크리스마스 초대장"><div class="status">순서가 아직 준비되지 않았어요.</div>';
         body.append(inviteBox(), commentBox("xmas2026")); return;
       }
-      body.innerHTML = "";
-      // 첫 묶음(교제 계획·순서)은 초대장 안에, 나머지(기도제목)는 그 아래에
-      const card = document.createElement("div"); card.className = "xm-card";
+      XM = { lines: res.body.split(/\n/), ver: res.ver || null, edit: false };
+      const bar = el2("div", "xm-editbar");
+      bar.innerHTML = '<button id="xmEdit">✏️ 현황 고치기</button><span class="xm-editmsg"></span>';
+      const view = el2("div"); view.id = "xmView";
+      body.append(bar, view, inviteBox(), commentBox("xmas2026"));
+      $("xmEdit").addEventListener("click", () => { XM.edit = !XM.edit; drawXmas(); });
+      drawXmas();
+    }
+    function drawXmas() {
+      const view = $("xmView"); if (!view) return;
+      $("xmEdit").textContent = XM.edit ? "✔ 다 고쳤어요" : "✏️ 현황 고치기";
+      $("xmEdit").classList.toggle("on", XM.edit);
+      document.querySelector(".xm-editmsg").textContent = XM.edit ? "이름 ✕로 빼기 · ＋로 추가 · 순서마다 메모 추가" : "";
+      view.innerHTML = "";
+      // 첫 묶음(교제 계획·순서)은 초대장 안에, 나머지는 그 아래에
+      const card = el2("div", "xm-card");
       card.innerHTML = '<img src="xmas-top.webp" alt="Christmas Party 초대장 — 12월 19일 토요일 오전 10시, 비전센터 1층 마태실"><div class="xm-card-body"></div>';
-      body.append(card);
-      const tmp = document.createElement("div");
-      renderXmas(tmp, res.body);
+      view.append(card);
+      const tmp = el2("div");
+      renderXmas(tmp, XM.lines, XM.edit);
       const secs = [...tmp.children];
       if (secs[0]) {
         card.querySelector(".xm-card-body").append(secs[0]);
@@ -436,11 +462,28 @@
         if (tot) {
           const rest = el2("div", "xm-sec xm-after");
           let n = tot.nextSibling; while (n) { const nx = n.nextSibling; rest.append(n); n = nx; }
-          if (rest.childNodes.length) body.append(rest);
+          if (rest.childNodes.length) view.append(rest);
         }
       }
-      secs.slice(1).forEach(x => body.append(x));
-      body.append(inviteBox(), commentBox("xmas2026"));
+      secs.slice(1).forEach(x => view.append(x));
+    }
+    // 고친 내용 저장: 인원 수 줄은 아래 이름 수로 자동 계산
+    async function saveXmas(mutate, okMsg) {
+      const lines = XM.lines.slice();
+      mutate(lines);
+      for (let i = 0; i < lines.length; i++) {
+        const m = lines[i].match(XM_COUNT); if (!m) continue;
+        let n = 0; for (let j = i + 1; j < lines.length && isNameLine(lines, j); j++) n += splitNames(lines[j]).names.length;
+        lines[i] = lines[i].replace(/\d+\s*명\s*$/, n + "명");
+      }
+      let r = null;
+      try { r = await rpc("save_page", { p_key: "xmas2026", p_body: lines.join("\n"), p_ver: XM.ver }); } catch (e) {}
+      if (r && r.ok) { XM.lines = lines; XM.ver = r.ver; drawXmas(); if (okMsg) toast(okMsg); return true; }
+      if (r && r.error === "conflict") {
+        toast("다른 사람이 먼저 고쳤어요. 최신 내용으로 다시 불러왔어요 — 한 번 더 해 주세요");
+        XM.lines = (r.body || "").split(/\n/); XM.ver = r.ver; drawXmas(); return false;
+      }
+      toast("저장하지 못했어요. 잠시 후 다시 해 주세요"); return false;
     }
     const el2 = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
     // ---------- 댓글 (팀 비밀번호로 읽고 쓰기, 20초마다 새 댓글 확인) ----------
@@ -508,47 +551,90 @@
       });
       return d;
     }
-    function renderXmas(box, text) {
+    const XM_COUNT = /^[-•]\s*([^:：]{1,15})[:：]\s*\d+\s*명\s*$/;
+    const XM_PROG = /^([^:：]{1,20})[:：]\s*(.+?)\s*\((\d+분[^()]*)\)\s*$/;
+    // 이름 줄: "A팀은 가,나,다" 또는 인원 수 줄 바로 아래 줄 또는 쉼표로 3명 이상
+    function splitNames(line) {
+      const m = line.match(/^([A-Z가-힣]{1,4}팀)\s*[은는:：]?\s*(.*)$/);
+      const rest = m ? m[2] : line;
+      return { prefix: m ? m[1] : "", names: rest.split(/\s*[,，]\s*/).map(x => x.trim()).filter(Boolean) };
+    }
+    function isNameLine(lines, i) {
+      const t = (lines[i] || "").trim(); if (!t || XM_COUNT.test(t) || XM_PROG.test(t) || /^[\[(*>-]/.test(t)) return false;
+      if (/^[A-Z가-힣]{1,4}팀\s*[은는:：]?/.test(t)) return true;
+      let k = i - 1; while (k >= 0 && isNameLineSimple(lines[k])) k--;
+      if (k >= 0 && XM_COUNT.test(lines[k].trim())) return !/[.?!다요]$/.test(t);
+      return /^(?:[^,，\s]{1,8}\s*[,，]\s*){2,}[^,，\s]{1,8}$/.test(t);
+    }
+    const isNameLineSimple = l => { const t = (l || "").trim(); return /^[A-Z가-힣]{1,4}팀\s*[은는:：]?/.test(t) || /^(?:[^,，\s]{1,8}\s*[,，]\s*)+[^,，\s]{1,8}$/.test(t); };
+    const joinNames = (prefix, names) => (prefix ? prefix + "은 " : "") + names.join(",");
+    function renderXmas(box, lines, edit) {
       const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-      let sec = null, list = null, no = 0, after = null;
-      const newSec = title => { sec = el("div", "xm-sec"); sec.append(el("h2", null, title)); box.append(sec); list = null; no = 0; after = null; };
-      text.split(/\n/).map(x => x.trim()).filter(Boolean).forEach(line => {
+      let sec = null, list = null, no = 0, lastRow = null;
+      const newSec = title => { sec = el("div", "xm-sec"); sec.append(el("h2", null, title)); box.append(sec); list = null; no = 0; lastRow = null; };
+      const addBtn = (label, cls, onClick) => { const b = el("button", cls, label); b.type = "button"; b.addEventListener("click", onClick); return b; };
+      lines.forEach((raw, i) => {
+        let line = raw.trim(); if (!line) return;
         line = line.replace(/^\(트리\)\s*/, "🎄 ").replace(/^\(손바닥\)\s*/, "🙏 ");
         if (/^(🎄|🙏)/.test(line)) { newSec(line); return; }
         if (!sec) newSec("");
-        if (/^\[.+\]$/.test(line)) { sec.append(el("div", "xm-sub", line.slice(1, -1))); list = null; return; }
-        // "**회비: …" 같은 강조 줄 → 메모 상자
+        // 순서 아래 메모 ("> 내용")
+        if (/^>/.test(line) && lastRow) {
+          const memo = el("div", "xm-memo"); memo.append(el("span", null, line.replace(/^>\s*/, "")));
+          if (edit) memo.append(addBtn("✕", "xm-x", () => { if (confirm("이 메모를 지울까요?")) saveXmas(L => L.splice(i, 1), "메모를 지웠어요"); }));
+          lastRow.memos.append(memo); lastRow.last = i; return;
+        }
+        if (/^\[.+\]$/.test(line)) { sec.append(el("div", "xm-sub", line.slice(1, -1))); list = null; lastRow = null; return; }
         if (/^\*\*/.test(line)) {
           const t = line.replace(/^\*+\s*/, "").replace(/\*+$/, ""), m = t.match(/^([^:：]{1,12})[:：]\s*(.*)$/);
           const n = el("div", "xm-note"); if (m) n.append(el("b", null, m[1]), " " + m[2]); else n.textContent = t;
-          sec.append(n); list = null; return;
+          sec.append(n); list = null; lastRow = null; return;
         }
-        // 이름 목록 (쉼표로 3명 이상) → 이름표.  "A팀은 …" 처럼 앞에 이름이 붙으면 작은 제목으로
-        const nm = line.match(/^(?:([A-Z가-힣]{1,4}팀)\s*[은는:：]?\s*)?((?:[^,，\s]{1,8}\s*[,，]\s*){2,}[^,，\s]{1,8})$/);
-        if (nm) {
-          const names = nm[2].split(/\s*[,，]\s*/).filter(Boolean);
+        if (XM_COUNT.test(line)) { sec.append(el("div", "xm-count", line.replace(/^[-•]\s*/, ""))); list = null; lastRow = null; return; }
+        if (isNameLine(lines, i)) {
+          const { prefix, names } = splitNames(line);
           const g = el("div", "xm-names");
-          if (nm[1]) g.append(el("div", "xm-names-h", nm[1] + " · " + names.length + "명"));
-          const chips = el("div", "xm-chips"); names.forEach(x => chips.append(el("span", null, x))); g.append(chips);
-          sec.append(g); list = null; return;
-        }
-        // "- 기존 형제들: 11명" 처럼 숫자 명으로 끝나는 줄 → 소제목
-        if (/^[-•]\s*[^:：]{1,15}[:：]\s*\d+\s*명\s*$/.test(line)) {
-          sec.append(el("div", "xm-count", line.replace(/^[-•]\s*/, ""))); list = null; return;
+          if (prefix) g.append(el("div", "xm-names-h", prefix + " · " + names.length + "명"));
+          const chips = el("div", "xm-chips");
+          names.forEach((x, k) => {
+            const c = el("span", null, x);
+            if (edit) c.append(addBtn("✕", "xm-x", () => {
+              if (!confirm(x + " 님을 명단에서 뺄까요?")) return;
+              saveXmas(L => { const nn = names.slice(); nn.splice(k, 1); L[i] = joinNames(prefix, nn); }, x + " 님을 뺐어요");
+            }));
+            chips.append(c);
+          });
+          if (edit) chips.append(addBtn("＋ 추가", "xm-add", () => {
+            const v = prompt("추가할 이름 (여러 명이면 쉼표로)"); if (!v || !v.trim()) return;
+            const add = v.split(/\s*[,，]\s*/).map(x => x.trim()).filter(Boolean);
+            saveXmas(L => { L[i] = joinNames(prefix, names.concat(add)); }, add.join(", ") + " 님을 추가했어요");
+          }));
+          g.append(chips); sec.append(g); list = null; lastRow = null; return;
         }
         if (/^[-•]\s*/.test(line)) {                       // 기도제목: 끝의 (장절)은 작게
           if (!list || list.tagName !== "UL") { list = el("ul", "xm-pray"); sec.append(list); }
           const t = line.replace(/^[-•]\s*/, ""), m = t.match(/^(.*?)\s*\(([^()]*\d+:\d+[^()]*)\)\s*$/);
-          const li = el("li", null, m ? m[1] : t); if (m) li.append(" ", el("span", "ref", m[2])); list.append(li); return;
+          const li = el("li", null, m ? m[1] : t); if (m) li.append(" ", el("span", "ref", m[2])); list.append(li); lastRow = null; return;
         }
-        const p = line.match(/^([^:：]{1,20})[:：]\s*(.+?)\s*\((\d+분[^()]*)\)\s*$/);   // 역할: 사람(…)(n분)
+        const p = line.match(XM_PROG);   // 역할: 사람(…)(n분)
         if (p && !/소요시간/.test(p[1])) {
           if (!list || list.tagName !== "DIV") { list = el("div", "xm-prog"); sec.append(list); }
-          const row = el("div", "xm-row"), what = el("div", "xm-what");
+          const row = el("div", "xm-row"), what = el("div", "xm-what"), memos = el("div", "xm-memos");
           row.append(el("span", "xm-no", String(++no)));
-          what.append(el("b", null, p[1]), el("small", null, p[2]));
-          row.append(what, el("span", "xm-min", p[3])); list.append(row); return;
+          what.append(el("b", null, p[1]), el("small", null, p[2]), memos);
+          row.append(what, el("span", "xm-min", p[3])); list.append(row);
+          lastRow = { memos, last: i };
+          if (edit) {
+            const holder = lastRow;
+            what.append(addBtn("＋ 메모", "xm-add", () => {
+              const v = prompt(p[1] + " 아래에 남길 내용/메모"); if (!v || !v.trim()) return;
+              const at = holder.last + 1;
+              saveXmas(L => L.splice(at, 0, "> " + v.trim().replace(/\n+/g, " ")), "메모를 추가했어요");
+            }));
+          }
+          return;
         }
+        lastRow = null;
         if (/소요시간/.test(line)) { sec.append(el("div", "xm-total", "⏱ " + line)); return; }
         if (/\d+월\s*\d+일/.test(line) && !sec.querySelector(".xm-when")) { sec.append(el("div", "xm-when", "📅 " + line)); return; }
         sec.append(el("p", "xm-p", line));
