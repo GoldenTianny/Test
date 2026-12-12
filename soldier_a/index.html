@@ -121,6 +121,15 @@
     .xm-editbar button.on { background: #a3121b; border-color: #a3121b; color: #fff; }
     .xm-editmsg { font-size: 12px; color: #a3121b; }
     .xm-memos { margin-top: 4px; }
+    .xm-kvs { margin: 4px 0 10px; }
+    .xm-kv { display: flex; gap: 12px; padding: 6px 2px; border-bottom: 1px solid #eee; font-size: 15px; }
+    .xm-kv b { flex: none; min-width: 64px; color: #a3121b; }
+    .xm-card .xm-kvs { margin: -2px 0 12px; }
+    .xm-card .xm-kv { border-bottom: 1px solid rgba(142,16,24,.15); color: #5b3a3a; font-size: 14px; }
+    .xm-card .xm-kv b { color: #8e1018; min-width: 40px; }
+    .xm-times { margin: 4px 0 10px; border-left: 3px solid #a3121b; padding-left: 12px; }
+    .xm-time { display: flex; gap: 12px; padding: 6px 0; font-size: 15px; }
+    .xm-tt { flex: none; min-width: 96px; font-weight: 700; color: #a3121b; font-variant-numeric: tabular-nums; }
     .xm-memo { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; line-height: 1.5; color: #5b3a3a; padding: 3px 0 3px 8px; border-left: 2px solid rgba(142,16,24,.35); margin-top: 3px; }
     .xm-memo span { flex: 1; }
     .xm-song { flex: 1; text-align: left; font: inherit; font-size: 13px; font-weight: 700; color: #8e1018; background: rgba(255,255,255,.7);
@@ -467,8 +476,9 @@
       const secs = [...tmp.children];
       if (secs[0]) {
         card.querySelector(".xm-card-body").append(secs[0]);
-        // 순서(소요시간)까지만 초대장 안에, 그 뒤(회비·초청 명단 등)는 초대장 아래 칸으로
-        const tot = secs[0].querySelector(".xm-total");
+        // 순서(+소요시간)까지만 초대장 안에, 그 뒤(시간계획·책임·회비·초청 명단 등)는 초대장 아래 칸으로
+        const prog = secs[0].querySelector(".xm-prog");
+        const tot = prog && prog.nextElementSibling && prog.nextElementSibling.classList.contains("xm-total") ? prog.nextElementSibling : prog;
         if (tot) {
           const rest = el2("div", "xm-sec xm-after");
           let n = tot.nextSibling; while (n) { const nx = n.nextSibling; rest.append(n); n = nx; }
@@ -664,6 +674,18 @@
         }
         lastRow = null;
         if (/소요시간/.test(line)) { sec.append(el("div", "xm-total", "⏱ " + line)); return; }
+        // 시간계획: "10:00~10:30 탁구교제"
+        const tm = line.match(/^(\d{1,2}:\d{2}\s*[~-]\s*\d{1,2}:\d{2})\s+(.+)$/);
+        if (tm) {
+          if (!list || !list.classList.contains("xm-times")) { list = el("div", "xm-times"); sec.append(list); }
+          const r = el("div", "xm-time"); r.append(el("span", "xm-tt", tm[1].replace(/\s+/g, "")), el("span", null, tm[2])); list.append(r); return;
+        }
+        // "일시: …", "간식: 황재혁" 같은 짧은 항목: 값
+        const kv = line.match(/^([^:：\d]{1,12})[:：]\s*(.+)$/);
+        if (kv) {
+          if (!list || !list.classList.contains("xm-kvs")) { list = el("div", "xm-kvs"); sec.append(list); }
+          const r = el("div", "xm-kv"); r.append(el("b", null, kv[1].trim()), el("span", null, kv[2])); list.append(r); return;
+        }
         if (/\d+월\s*\d+일/.test(line) && !sec.querySelector(".xm-when")) { sec.append(el("div", "xm-when", "📅 " + line)); return; }
         sec.append(el("p", "xm-p", line));
       });
