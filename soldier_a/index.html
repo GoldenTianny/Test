@@ -145,6 +145,8 @@
     .xm-x { border: none; background: none; color: #a3121b; font-size: 12px; padding: 0 2px; margin-left: 4px; cursor: pointer; }
     .xm-add { font-size: 12px; padding: 3px 10px; border: 1px dashed #a3121b; color: #a3121b; background: #fff; border-radius: 14px; margin-top: 4px; cursor: pointer; }
     .xm-chips .xm-add { margin-top: 0; }
+    .xm-chips span.ok { border-color: #2a7; background: #f0faf4; }
+    .xm-mv { border: none; background: none; color: #2a7; font-size: 11px; font-weight: 700; padding: 0 2px; margin-left: 4px; cursor: pointer; }
     .xm-invite { margin: 26px 0 30px; padding: 16px; border: 2px dashed #a3121b; border-radius: 10px; background: #fff8f6; }
     .xm-invite > b { color: #a3121b; font-size: 16px; }
     .xm-invite p { font-size: 14px; line-height: 1.7; margin: 6px 0 12px; color: #444; }
@@ -574,20 +576,27 @@
     const XM_COUNT = /^[-•]\s*([^:：]{1,15})[:：]\s*\d+\s*명\s*$/;
     const XM_PROG = /^([^:：]{1,20})[:：]\s*(.+?)\s*\((\d+분[^()]*)\)\s*$/;
     // 이름 줄: "A팀은 가,나,다" 또는 인원 수 줄 바로 아래 줄 또는 쉼표로 3명 이상
+    const NAME_PREFIX = /^([A-Z가-힣]{1,4}팀|미확정|확정)\s*[은는:：]?\s*/;
     function splitNames(line) {
-      const m = line.match(/^([A-Z가-힣]{1,4}팀)\s*[은는:：]?\s*(.*)$/);
+      const m = line.match(/^([A-Z가-힣]{1,4}팀|미확정|확정)\s*[은는:：]?\s*(.*)$/);
       const rest = m ? m[2] : line;
       return { prefix: m ? m[1] : "", names: rest.split(/\s*[,，]\s*/).map(x => x.trim()).filter(Boolean) };
     }
     function isNameLine(lines, i) {
       const t = (lines[i] || "").trim(); if (!t || XM_COUNT.test(t) || XM_PROG.test(t) || /^[\[(*>-]/.test(t)) return false;
-      if (/^[A-Z가-힣]{1,4}팀\s*[은는:：]?/.test(t)) return true;
+      if (NAME_PREFIX.test(t)) return true;
       let k = i - 1; while (k >= 0 && isNameLineSimple(lines[k])) k--;
       if (k >= 0 && XM_COUNT.test(lines[k].trim())) return !/[.?!다요]$/.test(t);
       return /^(?:[^,，\s]{1,8}\s*[,，]\s*){2,}[^,，\s]{1,8}$/.test(t);
     }
-    const isNameLineSimple = l => { const t = (l || "").trim(); return /^[A-Z가-힣]{1,4}팀\s*[은는:：]?/.test(t) || /^(?:[^,，\s]{1,8}\s*[,，]\s*)+[^,，\s]{1,8}$/.test(t); };
-    const joinNames = (prefix, names) => (prefix ? prefix + "은 " : "") + names.join(",");
+    const isNameLineSimple = l => { const t = (l || "").trim(); return NAME_PREFIX.test(t) || /^(?:[^,，\s]{1,8}\s*[,，]\s*)+[^,，\s]{1,8}$/.test(t); };
+    const joinNames = (prefix, names) => (!prefix ? "" : /팀$/.test(prefix) ? prefix + "은 " : prefix + ": ") + names.join(",");
+    // 확정 ↔ 미확정 짝 줄 찾기 (바로 위아래 몇 줄 안에서)
+    function pairLine(lines, i, want) {
+      for (let k = Math.max(0, i - 3); k <= Math.min(lines.length - 1, i + 3); k++)
+        if (k !== i && splitNames((lines[k] || "").trim()).prefix === want && isNameLine(lines, k)) return k;
+      return -1;
+    }
     // 악보 (초청 페이지와 같은 파일)
     const HYMNS = { "115": "../xmas/hymn-115.png", "123": "../xmas/hymn-123.png" };
     function openScore(src, title) {
@@ -634,8 +643,16 @@
           const g = el("div", "xm-names");
           if (prefix) g.append(el("div", "xm-names-h", prefix + " · " + names.length + "명"));
           const chips = el("div", "xm-chips");
+          const other = prefix === "미확정" ? "확정" : prefix === "확정" ? "미확정" : "";
+          const oi = other ? pairLine(lines, i, other) : -1;
           names.forEach((x, k) => {
-            const c = el("span", null, x);
+            const c = el("span", prefix === "확정" ? "ok" : null, x);
+            if (edit && oi >= 0) c.append(addBtn(prefix === "미확정" ? "→확정" : "→미확정", "xm-mv", () => {
+              saveXmas(L => {
+                const nn = names.slice(); nn.splice(k, 1); L[i] = joinNames(prefix, nn);
+                const o = splitNames(L[oi].trim()); L[oi] = joinNames(other, o.names.concat(x));
+              }, x + " 님을 " + other + "(으)로 옮겼어요");
+            }));
             if (edit) c.append(addBtn("✕", "xm-x", () => {
               if (!confirm(x + " 님을 명단에서 뺄까요?")) return;
               saveXmas(L => { const nn = names.slice(); nn.splice(k, 1); L[i] = joinNames(prefix, nn); }, x + " 님을 뺐어요");
