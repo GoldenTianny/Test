@@ -71,6 +71,7 @@
     .quiz { display: flex; align-items: center; gap: 6px; margin-top: 8px; text-decoration: none; font-size: 14px; font-weight: 700;
       color: #fff; background: var(--red); border-radius: 8px; padding: 9px 10px; }
     .quiz span { white-space: nowrap; }
+    .quiz[hidden] { display: none; }
     .quiz i { overflow: hidden; text-overflow: ellipsis; font-style: normal; font-weight: 400; font-size: 11px; margin-left: auto; opacity: .85; white-space: nowrap; }
     .lb { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; flex-direction: column; }
     .lb.open { display: flex; }
@@ -120,7 +121,7 @@
 
       <h2>순 서</h2>
       <div>
-        <div class="row"><span class="no">1</span><span class="what"><b>사회</b><small>김태한</small><a class="quiz" href="https://xmas-ox-quiz.vercel.app/" target="_blank" rel="noopener"><span>📱 퀴즈 참여하기</span><i>바로 가기 ›</i></a></span><span class="min">3분</span></div>
+        <div class="row"><span class="no">1</span><span class="what"><b>사회</b><small>김태한</small><a class="quiz" hidden href="https://xmas-ox-quiz.vercel.app/" target="_blank" rel="noopener"><span>📱 퀴즈 참여하기</span><i>바로 가기 ›</i></a></span><span class="min">3분</span></div>
         <div class="row"><span class="no">2</span><span class="what"><b>준비찬양</b><small>신현상</small>
           <span class="songs">
             <button class="song" data-img="hymn-115.png" data-title="기쁘다 구주 오셨네 (새찬송가 115장)">🎵 기쁘다 구주 오셨네 <i>115장</i></button>
