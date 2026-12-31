@@ -614,9 +614,9 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="bible-videos.js?v=8"></script>
-  <script src="../bible/bible-text.js?v=8"></script>
-  <script src="../update.js?v=8"></script>
+  <script src="bible-videos.js?v=9"></script>
+  <script src="../bible/bible-text.js?v=9"></script>
+  <script src="../update.js?v=9"></script>
   <script>
     // Supabase 프로젝트 주소와 공개 키. 공개 키라도 비밀번호 없이는 아무것도 읽거나 쓸 수 없어요.
     const SUPABASE_URL = "https://rkrzgrdeqyvuwdbhiumz.supabase.co";
@@ -663,7 +663,7 @@
 
     // ---------- 화면 전환 (휴대폰 뒤로가기도 동작) ----------
     const SECTIONS = ["login", "home", "xmas", "bible", "bibleP", "qt", "timeline", "longterm", "periodForm", "main"];
-    function show(id) { SECTIONS.forEach(k => $(k).classList.toggle("hide", k !== id)); window.scrollTo(0, 0); }
+    function show(id) { SECTIONS.forEach(k => $(k).classList.toggle("hide", k !== id)); window.scrollTo(0, 0); BibleText.clear(); }
     // 바로 가는 주소: 기도제목 = prayer/, 성경통독 = bible/, 경건의 시간 = qt/ (그 폴더의 index.html 이 #prayer, #bible, #qt 를 붙여 이 화면으로 보내요)
     const HERE = new URL(".", location.href).href, PART = { timeline: "prayer", long: "prayer", period: "prayer", form: "prayer", bible: "bible", bibleP: "bible", qt: "qt" };
     const partOf = state => PART[state && state.v] || "", linkOf = part => HERE + (part ? part + "/" : "");
@@ -1498,7 +1498,7 @@
         const v = (m[2] || (BB_LEN[BB_KEYS.indexOf(k)] === 1 ? "1" : "")).replace(/[장편절]/g, "").replace(/[~–—]/g, "-").match(/^(\d+)(?::(\d+))?(?:-(?:(\d+):)?(\d+))?$/); if (!v) return raw;
         const c1 = +v[1], v1 = +v[2] || 0, c2 = +v[3] || (v1 ? c1 : +v[4] || c1), v2 = v1 ? +v[4] || v1 : 0, u = k === "시" ? "편" : "장", max = BB_LEN[BB_KEYS.indexOf(k)];
         if (c1 < 1 || c2 < c1 || c2 > max || (v[3] && !v1) || (c1 === c2 && v2 < v1)) return raw;
-        const texts = []; for (let c = c1; c <= c2; c++) texts.push({ no: BB_KEYS.indexOf(k) + 1, c, name: BB_BOOKS[k] + " " + c + u, ...(v1 && c1 === c2 ? { from: v1, to: v2 } : {}) });
+        const texts = []; for (let c = c1; c <= c2; c++) texts.push({ no: BB_KEYS.indexOf(k) + 1, c, name: BB_BOOKS[k] + " " + c + u, book: BB_BOOKS[k], ...(v1 && c1 === c2 ? { from: v1, to: v2 } : {}) });
         out.push({ k, rest: x.replace(/\s+/g, "").replace(m[1], "").replace(/[장편절]/g, ""), texts,
           label: BB_BOOKS[k] + " " + (!v1 ? c1 + (c2 > c1 ? "–" + c2 : "") + u : c1 === c2 ? c1 + u + " " + v1 + (v2 > v1 ? "–" + v2 : "") + "절" : c1 + u + " " + v1 + "절–" + c2 + u + " " + v2 + "절") });
       }
@@ -1535,13 +1535,13 @@
     }
     // 고른 날: 달력 아래로 말씀, 팀 묵상, 맨 아래 내 묵상
     function qtDrawDay() {
-      const { M, day } = QT, box = $("qtDay"), W = M.days[day] || { ref: "", note: "" }; box.innerHTML = "";
+      const { M, day } = QT, box = $("qtDay"), W = M.days[day] || { ref: "", note: "" }; BibleText.clear(); box.innerHTML = "";
       try { history.replaceState({ v: "qt", day }, ""); } catch (e) {}
       const word = el2("div", "qt-word"), b = el2("b"), R = qtRef(W.ref);
       b.textContent = W.ref ? R.label : "아직 말씀이 올라오지 않은 날이에요"; word.append(b);
       if (!W.ref) { const s = el2("span"); s.textContent = "묵상은 먼저 적어도 돼요."; word.append(s); }
       if (W.note) { const s = el2("span"); s.textContent = "🌏 " + W.note; word.append(s); }
-      if (R.texts.length) { BibleText.show(word, R.texts); word.append(BibleText.source()); }
+      if (R.texts.length) { BibleText.show(word, R.texts, { copy: (ok, ref) => toast(ok ? ref + " 복사했어요" : "복사하지 못했어요. 글자를 길게 눌러 복사해 주세요.") }); word.append(BibleText.source()); }
       const mine = el2("div"), team = el2("div"); mine.id = "qtMine"; team.id = "qtTeam";
       box.append(word, team, mine); qtDrawCal(); return qtLoad();
     }
