@@ -443,7 +443,7 @@
   <section class="hide" id="bible">
     <header>
       <h1>📖 성경통독 <span class="admin-badge">관리자</span></h1>
-      <div class="btns"><button id="bbHome">홈</button></div>
+      <div class="btns"><button id="bbShare">공유</button><button id="bbHome">홈</button></div>
     </header>
     <div class="lt-years hide" id="bbYears"></div>
     <button class="bb-me hide" id="bbMe"></button>
@@ -468,7 +468,7 @@
   <section class="hide" id="timeline">
     <header>
       <h1>기도제목 <span class="admin-badge">관리자</span></h1>
-      <div class="btns"><button id="newPeriodBtn">+ 새 기간</button><button id="tlHome">홈</button></div>
+      <div class="btns"><button id="newPeriodBtn">+ 새 기간</button><button id="tlShare">공유</button><button id="tlHome">홈</button></div>
     </header>
     <button class="lt-open hide" id="ltOpen"><span><span id="ltOpenT"></span><small>한 해 동안 품고 기도할 제목 · 연도별로 볼 수 있어요</small></span><span>›</span></button>
     <div class="tl" id="tl"><div class="status">불러오는 중…</div></div>
@@ -581,11 +581,23 @@
     // ---------- 화면 전환 (휴대폰 뒤로가기도 동작) ----------
     const SECTIONS = ["login", "home", "xmas", "bible", "bibleP", "timeline", "longterm", "periodForm", "main"];
     function show(id) { SECTIONS.forEach(k => $(k).classList.toggle("hide", k !== id)); window.scrollTo(0, 0); }
+    // 바로 가는 주소: 기도제목 = prayer/, 성경통독 = bible/ (그 폴더의 index.html 이 #prayer, #bible 을 붙여 이 화면으로 보내요)
+    const HERE = new URL(".", location.href).href, PART = { timeline: "prayer", long: "prayer", period: "prayer", form: "prayer", bible: "bible", bibleP: "bible" };
+    const partOf = state => PART[state && state.v] || "", linkOf = part => HERE + (part ? part + "/" : "");
+    document.head.append(Object.assign(document.createElement("base"), { href: HERE }));   // 주소가 바뀌어도 그림은 이 폴더에서 찾기
+    let startAt = { "#prayer": "timeline", "#bible": "bible" }[location.hash] || "home", pageTitle = "솔져팀";
     function go(state, replace) {
-      try { history[replace ? "replaceState" : "pushState"](state, ""); } catch (e) {}
+      const f = replace ? "replaceState" : "pushState";
+      try { history[f](state, "", linkOf(partOf(state))); } catch (e) { try { history[f](state, ""); } catch (x) {} }
       route(state);
     }
+    async function sendLink(part, title) {
+      const url = linkOf(part);
+      if (navigator.share) { try { await navigator.share({ title, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+      try { await navigator.clipboard.writeText(url); toast("주소를 복사했어요. 카카오톡에 붙여넣기 하세요."); } catch (e) { prompt("이 주소를 복사해서 보내세요", url); }
+    }
     function route(state) {
+      document.title = pageTitle = { prayer: "솔져팀 기도제목", bible: "솔져팀 성경통독" }[partOf(state)] || "솔져팀";
       if (!state || state.v === "home") return show("home");
       if (state.v === "timeline") return showTimeline(true);
       if (state.v === "xmas") return showXmas();
@@ -609,7 +621,7 @@
       periods = res.periods || [];
       isAdmin = !!res.admin;
       document.body.classList.toggle("admin", isAdmin);
-      go({ v: "home" }, true);
+      go({ v: startAt }, true); startAt = "home";
     }
     function showLogin(msg) { show("login"); $("err").textContent = msg || ""; }
 
@@ -1671,6 +1683,8 @@
     $("enter").addEventListener("click", () => { pw = $("pw").value.trim(); if (pw) enter(); });
     $("pw").addEventListener("keydown", e => { if (e.key === "Enter") $("enter").click(); });
     $("logout").addEventListener("click", () => { store.set(PW_KEY, ""); pw = ""; isAdmin = false; document.body.classList.remove("admin"); $("pw").value = ""; showLogin(""); });
+    $("tlShare").addEventListener("click", () => sendLink("prayer", "솔져팀 기도제목"));
+    $("bbShare").addEventListener("click", () => sendLink("bible", "솔져팀 성경통독"));
     $("goPrayers").addEventListener("click", () => go({ v: "timeline" }));
     $("goXmas").addEventListener("click", () => go({ v: "xmas" }));
     $("goBible").addEventListener("click", () => go({ v: "bible" }));
@@ -1852,7 +1866,7 @@
     }
     addEventListener("resize", pvFit);
     function openPdf(src) { pvSrc = src; buildDoc(tab === "B" ? "B" : "A"); $("pv").classList.remove("hide"); $("pv").scrollTop = 0; pvFit(); }
-    function closePdf() { $("pv").classList.add("hide"); document.title = "솔져팀"; }
+    function closePdf() { $("pv").classList.add("hide"); document.title = pageTitle; }
     $("pdfBtn").addEventListener("click", () => openPdf(current));
     $("ltPdf").addEventListener("click", () => {
       if (!LT) return;
