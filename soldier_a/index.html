@@ -301,8 +301,8 @@
     .bb-sum .h { font-weight: 700; color: #1f4468; margin-top: 14px; }
     .bb-sum .no { color: #999; font-size: 14px; }
     .bb-yt { display: block; margin-top: 10px; padding: 10px 12px; font-size: 14px; font-weight: 700; color: #c4302b; border: 1px solid #e3b5b3; border-radius: 6px; text-decoration: none; line-height: 1.4; }
-    .bb-vids { padding: 14px 0; border-bottom: 1px solid #ddd; }
-    .bb-vids b { font-size: 14px; }
+    .bb-vids { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .bb-vids .bb-yt { margin-top: 0; padding: 9px 11px; }
     .bb-admin { margin-top: 26px; padding: 14px; border: 1px dashed #999; border-radius: 8px; font-size: 13px; line-height: 1.6; color: #555; }
     .bb-admin b { color: #222; }
     .bb-admin input { margin-top: 8px; font-size: 13px; }
@@ -536,6 +536,7 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="bible-videos.js"></script>
   <script>
     // Supabase 프로젝트 주소와 공개 키. 공개 키라도 비밀번호 없이는 아무것도 읽거나 쓸 수 없어요.
     const SUPABASE_URL = "https://rkrzgrdeqyvuwdbhiumz.supabase.co";
@@ -985,11 +986,13 @@
     // 장 → 그 장이 들어 있는 회차들 (시편은 읽기표에 두 번 넘게 나와서 처음 한 바퀴만)
     let chDays = null;
     function daysOf(k, c) {
-      if (!chDays) { chDays = {}; BB.refs.forEach((r, i) => r.split(", ").forEach(x => {
-        const m = x.match(/^([가-힣]+)(\d+)(?:-(\d+))?(:.*)?$/); if (!m || (m[1] === "시" && i >= 155)) return;
-        for (let q = +m[2]; q <= +(m[4] ? m[2] : m[3] || m[2]); q++) (chDays[m[1] + q] = chDays[m[1] + q] || []).push(i + 1); })); }
+      if (!chDays) { chDays = {}; BB.refs.forEach((r, i) => refChs(r).forEach(([b, q]) => { if (b !== "시" || i < 155) (chDays[b + q] = chDays[b + q] || []).push(i + 1); })); }
       return chDays[k + c] || [];
     }
+    // 회차에 든 장들: "창1-2, 시1, 시119:1-32" → [[창,1],[창,2],[시,1],[시,119]]
+    const refChs = r => r.split(", ").flatMap(x => { const m = x.match(/^([가-힣]+)(\d+)(?:-(\d+))?(:.*)?$/), out = []; if (m) for (let q = +m[2]; q <= +(m[4] ? m[2] : m[3] || m[2]); q++) out.push([m[1], q]); return out; });
+    // 장별 영상 주소 (bible-videos.js)
+    const vidOf = (k, c) => { const v = ((window.BB_VID || {})[k] || "").split(" ")[c - 1]; return v ? "https://youtu.be/" + v : ""; };
     // 회차 요약에서 그 장 줄만 고르기: "창세기 1장: …", "욥기 4~5장: …", "시편 119:1-32: …", "유다서: …"
     function chLines(text, k, c) {
       const name = BB_BOOKS[k];
@@ -1276,14 +1279,15 @@
         if (!cust) return (bbSum[seqNo(s)] || {}).summary || "";
         const [k, c] = chOf(s); return daysOf(k, c).flatMap(n => chLines((bbSum[n] || {}).summary, k, c)).map(l => l.replace(/^[가-힣]+\s*(\d+\s*[장편]\s*)?[:：]\s*/, "")).join("\n");
       };
-      // 회차 영상 (유튜브 주소만)
+      // 영상: 장마다 하나씩. 표준은 그날 분량을 한 번에 이어 듣는 회차 영상도 함께 (유튜브 주소만)
       const urlOf = n => { const u = (bbSum[n] || {}).url || ""; return /^https:\/\/(youtu\.be|(www\.|m\.)?youtube\.com)\//.test(u) ? u : ""; };
-      const video = (n, label) => { if (!urlOf(n)) return null; const a = el2("a", "bb-yt"); a.href = urlOf(n); a.target = "_blank"; a.rel = "noopener"; a.textContent = "▶ " + label; return a; };
+      const vidsOf = s => { const v = (cust ? [chOf(s)] : refChs(BB.refs[seqNo(s) - 1])).map(([k, c]) => [refFull(k + c), vidOf(k, c)]); if (!cust) v.push(["한 번에 듣기", urlOf(seqNo(s))]); return v.filter(x => x[1]); };
       parts.forEach(([s, el]) => {
         const sum = el.querySelector(".bb-sum"), text = sumOf(s); sum.innerHTML = "";
         if (text) say(sum, text);
         else { const x = el2("div", "no"); x.textContent = failed ? "요약을 불러오지 못했어요. 날짜를 다시 눌러 주세요." : nos.some(n => (bbSum[n] || {}).summary) ? "이 장만 따로 적힌 요약이 없어요." : "요약은 준비 중이에요."; sum.append(x); }
-        const v = cust ? null : video(seqNo(s), "그날 영상 보기"); if (v) sum.before(v);
+        const x = el2("div", "bb-vids"); vidsOf(s).forEach(([t, u]) => { const a = el2("a", "bb-yt"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = "▶ " + t + (cust ? " 영상" : ""); x.append(a); });
+        if (x.firstChild) sum.before(x);
       });
       // 맞춤: 읽는 본문이 든 회차의 배경·비유는 아래에 접어서 (시편은 다른 본문에 딸린 요약이라 뺌)
       if (cust) [...new Set(seqs.filter(s => chOf(s)[0] !== "시").flatMap(s => daysOf(...chOf(s))))].forEach(n => {
@@ -1291,15 +1295,10 @@
         const x = document.createElement("details"), h = document.createElement("summary"), y = el2("div", "bb-sum"); x.className = "bb-more";
         h.textContent = refFull(BB.refs[n - 1].split(", ").filter(r => !/^시\d/.test(r)).join(", ")) + " 배경과 비유"; say(y, t); x.append(h, y); box.append(x);
       });
-      // 맞춤: 영상은 365 회차 단위라, 오늘 본문이 든 회차의 영상을 모두 보여 줌
-      if (cust && nos.some(urlOf)) {
-        const x = el2("div", "bb-vids"), h = el2("b"); h.textContent = "오늘 본문이 들어 있는 영상"; x.append(h);
-        nos.forEach(n => { const v = video(n, refFull(BB.refs[n - 1])); if (v) x.append(v); }); (box.querySelector(".bb-tot") || parts[0][1]).before(x);
-      }
       share.disabled = false;
       share.addEventListener("click", async () => {
-        const text = ["📖 성경통독 " + dText(iso)].concat(seqs.map((s, i) => { let t = sumOf(s); if (cust && i && t === sumOf(seqs[i - 1])) t = ""; return "\n[" + refText([s]) + "]" + (t ? "\n" + t.trim() : ""); }))
-          .concat(nos.some(urlOf) ? ["\n🎬 영상"] : [], nos.filter(urlOf).map(n => (nos.length > 1 ? refFull(BB.refs[n - 1]) + " " : "") + urlOf(n))).join("\n");
+        const vids = seqs.flatMap(vidsOf), text = ["📖 성경통독 " + dText(iso)].concat(seqs.map((s, i) => { let t = sumOf(s); if (cust && i && t === sumOf(seqs[i - 1])) t = ""; return "\n[" + refText([s]) + "]" + (t ? "\n" + t.trim() : ""); }))
+          .concat(vids.length ? ["\n🎬 영상"] : [], vids.map(v => v.join(" "))).join("\n");
         if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
         try { await navigator.clipboard.writeText(text); toast("내용을 복사했어요. 카카오톡에 붙여넣기 하세요."); } catch (e) { toast("공유하지 못했어요. 다른 브라우저에서 열어 주세요."); }
       });
