@@ -257,7 +257,6 @@
     .bb-more summary { font-size: 14px; font-weight: 700; color: #2b5a8c; cursor: pointer; }
     .bb-rest { display: flex; flex-wrap: wrap; gap: 5px; }
     .bb-rest button { flex: 1; padding: 10px 0; min-width: 34px; font-size: 14px; font-weight: 400; border-color: #bbb; }
-    .bb-rest button[data-w="h"] { flex: 1 0 100%; }
     .bb-rest button.on { background: #2b5a8c; border-color: #2b5a8c; color: #fff; font-weight: 700; }
     .bb-fix { font-size: 13px; color: #b3541e; line-height: 1.6; padding: 10px; border: 1px solid #d9935f; border-radius: 6px; background: #fdf4ed; }
     .bb-fix button { display: block; width: 100%; margin-top: 8px; padding: 10px 6px; font-size: 13px; color: #b3541e; border-color: #d9935f; background: #fff; }
@@ -902,17 +901,12 @@
     const dNum = iso => Date.parse(iso + "T00:00:00Z") / 864e5, dIso = n => new Date(n * 864e5).toISOString().slice(0, 10);
     const dText = iso => +iso.slice(5, 7) + "월 " + +iso.slice(8) + "일 (" + DOW[new Date(iso + "T00:00:00Z").getUTCDay()] + ")";
     const dDot = iso => iso.slice(0, 4) + "." + +iso.slice(5, 7) + "." + +iso.slice(8);
-    // 공휴일(대체공휴일·선거일 포함). 한국천문연구원 달력자료와 정부 월력요항 기준, 2028년까지 발표됨. 임시공휴일이 생기거나 다음 해가 발표되면 여기에 더하기
-    const BB_HOL = {}, BB_HOL_END = 2028;
-    [[2026, "1/1 새해 첫날,2/16 설 연휴,2/17 설날,2/18 설 연휴,3/1 삼일절,3/2 대체공휴일,5/1 노동절,5/5 어린이날,5/24 부처님오신날,5/25 대체공휴일,6/3 지방선거일,6/6 현충일,7/17 제헌절,8/15 광복절,8/17 대체공휴일,9/24 추석 연휴,9/25 추석,9/26 추석 연휴,10/3 개천절,10/5 대체공휴일,10/9 한글날,12/25 성탄절"],
-     [2027, "1/1 새해 첫날,2/6 설 연휴,2/7 설날,2/8 설 연휴,2/9 대체공휴일,3/1 삼일절,5/1 노동절,5/3 대체공휴일,5/5 어린이날,5/13 부처님오신날,6/6 현충일,7/17 제헌절,7/19 대체공휴일,8/15 광복절,8/16 대체공휴일,9/14 추석 연휴,9/15 추석,9/16 추석 연휴,10/3 개천절,10/4 대체공휴일,10/9 한글날,10/11 대체공휴일,12/25 성탄절,12/27 대체공휴일"],
-     [2028, "1/1 새해 첫날,1/26 설 연휴,1/27 설날,1/28 설 연휴,3/1 삼일절,4/12 국회의원선거일,5/1 노동절,5/2 부처님오신날,5/5 어린이날,6/6 현충일,7/17 제헌절,8/15 광복절,10/2 추석 연휴,10/3 추석,10/4 추석 연휴,10/5 대체공휴일,10/9 한글날,12/25 성탄절"]
-    ].forEach(([y, t]) => t.split(",").forEach(x => { const m = x.match(/^(\d+)\/(\d+) (.+)$/); BB_HOL[y + "-" + m[1].padStart(2, "0") + "-" + m[2].padStart(2, "0")] = m[3]; }));
-    // 쉬는 날: rest = { wd: [쉬는 요일 0(일)~6(토)], hol: 공휴일에 쉬는지 }
-    const isRest = (rest, iso) => !!rest && (rest.wd.includes(new Date(iso + "T00:00:00Z").getUTCDay()) || (rest.hol && !!BB_HOL[iso]));
-    const restText = rest => [rest.wd.length ? [1, 2, 3, 4, 5, 6, 0].filter(w => rest.wd.includes(w)).map(w => DOW[w]).join("·") + "요일" : "", rest.hol ? "공휴일" : ""].filter(Boolean).join("·") + " 쉼";
+    // 듣는 요일: 저장은 안 듣는 요일로 rest = { wd: [0(일)~6(토)], hol } (hol 은 예전 공휴일 설정, 이제 쓰지 않음). 매일 들으면 null
+    const offDays = rest => rest ? rest.wd : [];
+    const isRest = (rest, iso) => offDays(rest).includes(new Date(iso + "T00:00:00Z").getUTCDay());
+    const WEEK = [1, 2, 3, 4, 5, 6, 0], onText = rest => offDays(rest).length ? WEEK.filter(w => !offDays(rest).includes(w)).map(w => DOW[w]).join("·") + "요일" : "";
     const spanDays = p => dNum(p.to) - dNum(p.from) + 1;
-    // 앞에서부터 i일 가운데 읽는 날이 며칠인지 (쉬는 날은 세지 않음)
+    // 앞에서부터 i일 가운데 읽는 날이 며칠인지 (안 듣는 요일은 세지 않음)
     const preCache = new WeakMap();
     function pre(p) {
       const key = p.from + p.to; let c = preCache.get(p);
@@ -1034,7 +1028,7 @@
         box.innerHTML = "<span></span><small></small>";
         const seqs = me.plan ? bbPortion(me.plan, BB.today) : [];
         box.firstChild.textContent = !me.plan ? me.name + " 님, 통독 목표를 정해 주세요" : seqs.length ? "오늘 " + refText(seqs)
-          : BB.today < me.plan.from ? dText(dayAt(me.plan, 1)) + "부터 시작해요" : BB.today <= me.plan.to && isRest(me.plan.rest, BB.today) ? "오늘은 쉬는 날이에요" : "오늘은 읽을 분량이 없어요";
+          : BB.today < me.plan.from ? dText(dayAt(me.plan, 1)) + "부터 시작해요" : BB.today <= me.plan.to && isRest(me.plan.rest, BB.today) ? "오늘은 듣는 요일이 아니에요" : "오늘은 읽을 분량이 없어요";
         box.lastChild.textContent = me.name + (me.plan ? " · " + planName(me.plan) + " 목표 · " + bbState(me)[0] : "") + " · 눌러서 열기";
         box.onclick = () => openPerson(me);
       }
@@ -1091,7 +1085,7 @@
       const p = BP.plan, { n, late, T, parts } = bbCount(p, BP.done, BP.today), d = el2("div", "bb-goal");
       d.innerHTML = '<div class="g1"><b></b><button>목표 바꾸기</button></div><div class="g2"></div>';
       d.id = "bpGoal"; d.querySelector("b").textContent = planName(p);
-      d.querySelector(".g2").textContent = dDot(p.from) + " ~ " + dDot(p.to) + " · " + (isChap(p) ? "" : "365 읽기표 ") + bbPace(p) + (p.rest ? " · " + restText(p.rest) : "")
+      d.querySelector(".g2").textContent = dDot(p.from) + " ~ " + dDot(p.to) + " · " + (isChap(p) ? "" : "365 읽기표 ") + bbPace(p) + (onText(p.rest) ? " · " + onText(p.rest) + "에 듣기" : "")
         + (parts.some(x => leftOver(p, x.tr) > 0) ? " · 이 기간에는 " + parts.filter(x => leftOver(p, x.tr) > 0).map(x => scopeName(x.tr.scope) + " " + (x.T - leftOver(p, x.tr)) + "장").join(", ") + "까지" : "");
       parts.forEach(x => {
         const g = el2("div", "g3"), bar = el2("div", "bb-bar"); g.innerHTML = "<span></span><span class='bb-tag'></span>"; bar.innerHTML = "<i></i>"; bar.firstChild.style.width = pct(x.n, x.T) + "%";
@@ -1108,7 +1102,7 @@
       // 하루 몇 장일 때 dayTo = 직접 고른 마치는 날(비어 있으면 다 읽는 날로 자동)
       const side = (nt, per) => ({ nt, all: nt ? "nt" : "ot", reads: 1, books: null, per });
       const S = [side(false, 3), side(true, 1)];
-      const rest = { wd: old && old.rest ? [...old.rest.wd] : [], hol: !!(old && old.rest && old.rest.hol) };
+      const off = new Set(old ? offDays(old.rest) : []);   // 안 듣는 요일
       let by = "std", why = "", dayTo = "", endTo = old ? old.to : BP.year + "-12-31";
       if (old && isChap(old)) {
         S.forEach(x => { x.reads = 0; });
@@ -1123,7 +1117,7 @@
         '<div class="bb-q">하루 분량</div><div class="bb-seg"><button type="button" data-v="std">표준<small>365 읽기표</small></button><button type="button" data-v="day">하루 몇 장<small>장 수와 기간</small></button><button type="button" data-v="end">기간 맞춤<small>마치는 날 정하기</small></button></div>' +
         '<div class="bb-why"></div>' + perRow(0) + perRow(1) +
         '<div class="two"><label>시작하는 날<input type="date"></label><label>마치는 날<input type="date"></label></div>' +
-        '<div class="bb-q">쉬는 날 (고른 날에는 분량이 없어요)</div><div class="bb-rest">' + [1, 2, 3, 4, 5, 6, 0].map(w => '<button type="button" data-w="' + w + '" aria-label="' + DOW[w] + '요일 쉬기">' + DOW[w] + '</button>').join("") + '<button type="button" data-w="h">공휴일 쉬기 (대체공휴일 포함)</button></div>' +
+        '<div class="bb-q">듣는 요일</div><div class="bb-rest">' + WEEK.map(w => '<button type="button" data-w="' + w + '" aria-label="' + DOW[w] + '요일">' + DOW[w] + '</button>').join("") + '</div>' +
         '<div class="bb-prev"></div><div class="bb-fix"><div></div><button type="button" data-f="per"></button><button type="button" data-f="to"></button></div>' +
         '<div class="bb-acts"><button type="button" class="del">목표 지우기</button><button type="button">취소</button><button type="button" class="primary">저장</button></div>';
       const q = x => d.querySelector(x), sides = [...d.querySelectorAll(".bb-side")], pers = [...d.querySelectorAll(".bb-per")], [from, to] = d.querySelectorAll('input[type="date"]'), prev = q(".bb-prev");
@@ -1141,7 +1135,7 @@
       const build = () => {
         if (!from.value) return "시작하는 날을 골라 주세요.";
         if (+from.value.slice(0, 4) !== BP.year && +from.value.slice(0, 4) !== BP.year - 1) return BP.year + "년 목표예요. 시작하는 날을 확인해 주세요.";
-        const p = { mode: by === "std" ? "std" : "chap", tracks: null, rest: rest.wd.length || rest.hol ? { wd: [...rest.wd].sort(), hol: rest.hol } : null, reads: S[0].reads, from: from.value, to: endTo };
+        const p = { mode: by === "std" ? "std" : "chap", tracks: null, rest: off.size ? { wd: [...off].sort(), hol: false } : null, reads: S[0].reads, from: from.value, to: endTo };
         if (by !== "std") {
           const use = S.filter(x => x.reads > 0);
           if (!use.length) return "구약이나 신약 가운데 하나는 1독 이상 골라 주세요.";
@@ -1155,7 +1149,7 @@
         if (!p.to) return "마치는 날을 골라 주세요.";
         if (p.to < p.from) return "마치는 날이 시작하는 날보다 빨라요.";
         if (spanDays(p) > 1830) return "기간은 5년 안으로 골라 주세요.";
-        if (!planDays(p)) return "쉬는 날을 빼면 읽을 날이 없어요. 기간이나 쉬는 날을 바꿔 주세요.";
+        if (!planDays(p)) return "이 기간에는 고른 요일이 없어요. 기간이나 듣는 요일을 바꿔 주세요.";
         return p;
       };
       const paint = () => {
@@ -1168,11 +1162,11 @@
           pers[i].classList.toggle("hide", by !== "day" || !x.reads); });
         d.querySelectorAll(".bb-seg button").forEach(b => { b.classList.toggle("on", b.dataset.v === by); b.disabled = b.dataset.v === "std" && !ok; });
         q(".bb-why").textContent = why; q(".bb-why").classList.toggle("hide", !why);
-        d.querySelectorAll(".bb-rest button").forEach(b => { const on = b.dataset.w === "h" ? rest.hol : rest.wd.includes(+b.dataset.w); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+        d.querySelectorAll(".bb-rest button").forEach(b => { const on = !off.has(+b.dataset.w); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
         const p = build(), bad = typeof p === "string", fix = q(".bb-fix"); save.disabled = bad; fix.classList.add("hide");
         const show = by !== "day" ? endTo : dayTo || (bad ? "" : p.to); if (to.value !== show && document.activeElement !== to) to.value = show;
         if (bad) { prev.textContent = p; return; }
-        const D = planDays(p), day1 = dayAt(p, 1), seqs = bbPortion(p, day1), per = isChap(p) && by === "day" ? p.tracks : [], off = spanDays(p) - D;
+        const D = planDays(p), day1 = dayAt(p, 1), seqs = bbPortion(p, day1), per = isChap(p) && by === "day" ? p.tracks : [];
         const ends = per.filter(tr => !leftOver(p, tr)).map(tr => [scopeName(tr.scope), dayAt(p, Math.ceil(trTotal(tr) / tr.per))]), short = per.filter(tr => leftOver(p, tr) > 0);
         // 하루 장 수와 기간이 목표 횟수와 맞지 않을 때: 남거나 비는 만큼을 알려 주고, 어느 쪽이든 눌러서 맞추기
         const last = ends.map(x => x[1]).sort().pop(), idle = !short.length && !!dayTo && last < p.to;
@@ -1187,16 +1181,14 @@
           fix.classList.remove("hide"); fix.classList.toggle("info", idle);
         }
         prev.textContent = (isChap(p) ? p.tracks.map(tr => scopeName(tr.scope) + " " + tr.reads + "독(" + trTotal(tr) + "장)").join(" + ") + ". " : "")
-          + (off ? "쉬는 날 " + off + "일을 빼고 " : "") + D + "일 동안 " + bbPace(p) + "씩 읽어요."
+          + (onText(p.rest) ? onText(p.rest) + "마다 모두 " + D + "일, " : D + "일 동안 ") + bbPace(p) + "씩 읽어요."
           + (ends.length ? " " + ends.map(([n, e]) => n + " " + dDot(e)).join(", ") + "에 마쳐요." : "") + (seqs.length ? " 첫날" + (day1 !== p.from ? "(" + dText(day1) + ")" : "") + "은 " + refText(seqs) + "이에요." : "")
-          + (rest.hol && +p.to.slice(0, 4) > BB_HOL_END ? " " + (BB_HOL_END + 1) + "년부터는 공휴일이 아직 발표되지 않아 쉬는 요일만 쉬어요." : "")
           + (old && old.mode !== p.mode && BP.done.size ? " 읽음 표시는 읽기표와 장 단위가 따로 기록돼서, 처음부터 다시 표시하게 돼요." : "");
       };
       d.addEventListener("click", e => {
         const b = e.target.closest("button"); if (!b || b.parentNode.className === "bb-acts") return;
         const sd = b.closest(".bb-side"), x = sd && S[+sd.dataset.i], pr = b.closest(".bb-per");
-        if (b.dataset.w === "h") rest.hol = !rest.hol;
-        else if (b.dataset.w) { const w = +b.dataset.w, i = rest.wd.indexOf(w); if (i >= 0) rest.wd.splice(i, 1); else if (rest.wd.length < 6) rest.wd.push(w); else toast("하루는 읽는 날로 남겨 주세요"); }
+        if (b.dataset.w) { const w = +b.dataset.w; if (!off.delete(w)) { if (off.size < 6) off.add(w); else toast("듣는 요일을 하루는 골라 주세요"); } }
         else if (b.dataset.f) { /* 누르면 바로 위에서 값이 바뀌고, 여기서는 다시 그리기만 */ }
         else if (b.dataset.n) x.reads = +b.dataset.n;
         else if (b.dataset.b) x.books.has(b.dataset.b) ? x.books.delete(b.dataset.b) : x.books.add(b.dataset.b);
@@ -1236,13 +1228,13 @@
         b.textContent = i + 1;
         if (iso < p.from || iso > p.to) { b.classList.add("off"); b.disabled = true; }
         else {
-          const rs = refList(seqs), sm = el2("small"); sm.textContent = rs.length ? rs[0].split(", ")[0] : isRest(p.rest, iso) ? "쉼" : "–"; b.append(sm); if (isRest(p.rest, iso)) b.classList.add("rest");
+          const rs = refList(seqs), sm = el2("small"); sm.textContent = rs.length ? rs[0].split(", ")[0] : "–"; b.append(sm); if (isRest(p.rest, iso)) b.classList.add("rest");
           if (rs.length > 1) { const s2 = el2("small"); s2.textContent = isChap(p) && rs.length === 2 ? rs[1] : "외 " + (rs.length - 1); b.append(s2); }
           if (seqs.length && n === seqs.length) b.classList.add("done"); else if (n) b.classList.add("part"); else if (seqs.length && iso < BP.today) b.classList.add("late");
           b.addEventListener("click", () => { BP.sel = iso; drawCal(); drawDay(); $("bpDay").scrollIntoView({ behavior: "smooth" }); });
         }
         if (iso === BP.today) b.classList.add("today"); if (iso === BP.sel) b.classList.add("sel");
-        b.setAttribute("aria-label", dText(iso) + (iso >= p.from && iso <= p.to && isRest(p.rest, iso) ? " 쉬는 날" : "") + (seqs.length ? " " + n + "/" + seqs.length + " 읽음" : ""));
+        b.setAttribute("aria-label", dText(iso) + (iso >= p.from && iso <= p.to && isRest(p.rest, iso) ? " 안 듣는 요일" : "") + (seqs.length ? " " + n + "/" + seqs.length + " 읽음" : ""));
         g.append(b);
       }
       const key = el2("div", "bb-key");
@@ -1252,7 +1244,7 @@
     async function drawDay() {
       const P = BP, iso = P.sel, box = $("bpDay"), seqs = bbPortion(P.plan, iso); box.innerHTML = "";
       const h = el2("div", "bb-dh"); h.innerHTML = "<span></span>"; h.firstChild.textContent = dText(iso) + (iso === P.today ? " · 오늘" : ""); box.append(h);
-      if (!seqs.length) { const e = el2("div", "status"); e.textContent = isRest(P.plan.rest, iso) ? "쉬는 날이에요." + (P.plan.rest.hol && BB_HOL[iso] ? " (" + BB_HOL[iso] + ")" : "") : "이날은 읽을 분량이 없어요."; box.append(e); return; }
+      if (!seqs.length) { const e = el2("div", "status"); e.textContent = isRest(P.plan.rest, iso) ? "듣는 요일이 아니에요." : "이날은 읽을 분량이 없어요."; box.append(e); return; }
       const share = el2("button"); share.textContent = "카톡 공유"; share.disabled = true; h.append(share);
       if (seqs.length > 1) {
         const all = el2("button", "bb-all primary"), full = seqs.every(s => P.done.has(s)); all.textContent = full ? "이날 읽음 표시 모두 취소" : "이날 분량 모두 읽음";
@@ -1279,14 +1271,14 @@
         if (!cust) return (bbSum[seqNo(s)] || {}).summary || "";
         const [k, c] = chOf(s); return daysOf(k, c).flatMap(n => chLines((bbSum[n] || {}).summary, k, c)).map(l => l.replace(/^[가-힣]+\s*(\d+\s*[장편]\s*)?[:：]\s*/, "")).join("\n");
       };
-      // 영상: 장마다 하나씩. 표준은 그날 분량을 한 번에 이어 듣는 회차 영상도 함께 (유튜브 주소만)
+      // 영상: 표준은 그 회차의 365 영상 하나, 장 단위는 장마다 하나씩 (유튜브 주소만). [단추 글, 주소]
       const urlOf = n => { const u = (bbSum[n] || {}).url || ""; return /^https:\/\/(youtu\.be|(www\.|m\.)?youtube\.com)\//.test(u) ? u : ""; };
-      const vidsOf = s => { const v = (cust ? [chOf(s)] : refChs(BB.refs[seqNo(s) - 1])).map(([k, c]) => [refFull(k + c), vidOf(k, c)]); if (!cust) v.push(["한 번에 듣기", urlOf(seqNo(s))]); return v.filter(x => x[1]); };
+      const vidsOf = s => [cust ? [refText([s]), vidOf(...chOf(s))] : [refText([s]), urlOf(seqNo(s))]].filter(x => x[1]);
       parts.forEach(([s, el]) => {
         const sum = el.querySelector(".bb-sum"), text = sumOf(s); sum.innerHTML = "";
         if (text) say(sum, text);
         else { const x = el2("div", "no"); x.textContent = failed ? "요약을 불러오지 못했어요. 날짜를 다시 눌러 주세요." : nos.some(n => (bbSum[n] || {}).summary) ? "이 장만 따로 적힌 요약이 없어요." : "요약은 준비 중이에요."; sum.append(x); }
-        const x = el2("div", "bb-vids"); vidsOf(s).forEach(([t, u]) => { const a = el2("a", "bb-yt"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = "▶ " + t + (cust ? " 영상" : ""); x.append(a); });
+        const x = el2("div", "bb-vids"); vidsOf(s).forEach(([t, u]) => { const a = el2("a", "bb-yt"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = "▶ " + (cust ? t + " 영상" : "그날 영상 보기"); x.append(a); });
         if (x.firstChild) sum.before(x);
       });
       // 맞춤: 읽는 본문이 든 회차의 배경·비유는 아래에 접어서 (시편은 다른 본문에 딸린 요약이라 뺌)
