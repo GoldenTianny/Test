@@ -340,7 +340,7 @@
   <section class="hide" id="longterm">
     <header>
       <h1 id="ltTitle">장기 기도제목</h1>
-      <div class="btns"><button id="ltBack">목록</button></div>
+      <div class="btns"><button id="ltPdf">PDF</button><button id="ltBack">목록</button></div>
     </header>
     <div class="tabs" id="ltTabs"><button data-team="A">A팀</button><button data-team="B">B팀</button></div>
     <div class="lt-note">이름을 누르면 펼쳐져요.</div>
@@ -821,7 +821,9 @@
           const text = ta.value.trim();
           let res = null;
           try { res = await rpc("save_longterm", { pid: L.pid, p_name: name, p_text: text, p_ver: it.ver }); } catch (e) {}
-          if (res && res.ok) { L.items[name] = { text, updated: res.updated, ver: res.ver }; if (LT === L) paint(); toast("저장했어요"); return; }
+          if (res && res.ok) { L.items[name] = { text, updated: res.updated, ver: res.ver };
+            ["A", "B"].forEach(t => delete pvEdits["long" + L.year + ":" + t]);   // 원본이 바뀌면 PDF도 새 내용으로
+            if (LT === L) paint(); toast("저장했어요"); return; }
           save.disabled = false; save.textContent = "저장";
           toast(res && res.error === "conflict" ? "그사이 다른 분이 고쳤어요. 적은 글을 복사해 두고 새로고침해 주세요."
               : res && res.error === "locked" ? "지난 해는 수정할 수 없어요." : "저장하지 못했어요. 다시 시도해 주세요.");
@@ -1075,27 +1077,30 @@
       if (/SOLDIER(-[AB])?/i.test(title)) return title.replace(/SOLDIER(-[AB])?/i, "SOLDIER-" + t);
       return "SOLDIER-" + t + " " + title;
     }
+    let pvSrc = null;   // PDF로 만들 내용: 2개월 기간(current) 또는 장기 기도제목
     function buildDoc(t) {
       [...document.querySelectorAll(".pv-bar button[data-t]")].forEach(b => b.classList.toggle("on", b.dataset.t === t));
-      const common = current.people.find(p => p.team === "C");
-      const ppl = current.people.filter(p => p.team === t);
-      let h = '<h1>' + esc(teamTitle(current.title || "", t)).replace(/(Team)\s+/, "$1<br>") + '</h1>';
-      if (current.verse) h += '<div class="d-verse">' + esc(current.verse) + '</div>';
+      const common = pvSrc.people.find(p => p.team === "C");
+      const ppl = pvSrc.people.filter(p => p.team === t);
+      let h = '<h1>' + esc(teamTitle(pvSrc.title || "", t)).replace(/(Team)\s+/, "$1<br>") + '</h1>';
+      if (pvSrc.verse) h += '<div class="d-verse">' + esc(pvSrc.verse) + '</div>';
       if (common && common.text) h += '<section class="d-sec"><h2>전체</h2>' + bodyHtml(common.text) + '</section>';
       ppl.forEach(p => {
+        if (pvSrc.long && !(p.text || "").trim()) return;   // 장기: 아직 안 적은 사람은 빼고
         // 첫 줄이 "(말씀)" 이면 이름 옆으로 올려요 (원래 문서 모양처럼)
         let text = p.text || "", ref = "";
         const m = text.match(/^\(([^)\n]+)\)\s*\n?/);
         if (m) { ref = "(" + m[1] + ")"; text = text.slice(m[0].length); }
         h += '<section class="d-sec"><h2>' + esc(p.name) + (ref ? '<span class="d-ref">' + esc(ref) + '</span>' : '') + '</h2>' + bodyHtml(text) + '</section>';
       });
+      if (pvSrc.long && !ppl.some(p => (p.text || "").trim())) h += '<div class="d-line">아직 적은 장기 기도제목이 없어요.</div>';
       $("doc").innerHTML = pvEdits[pvKey(t)] || h;
       pvTeam = t;
-      document.title = teamTitle(current.title || "기도제목", t);
+      document.title = teamTitle(pvSrc.title || "기도제목", t);
     }
     // PDF 화면에서 고친 내용(기간·팀별로 기억, 새로고침하면 사라짐)
     const pvEdits = {}; let pvTeam = "A";
-    const pvKey = t => (current && (current.id ?? current.label)) + ":" + t;
+    const pvKey = t => (pvSrc && (pvSrc.id ?? pvSrc.label)) + ":" + t;
     const pvSave = () => { pvEdits[pvKey(pvTeam)] = $("doc").innerHTML; };
     $("doc").addEventListener("input", pvSave);
     // 들여쓰기: 커서가 있는 줄(또는 선택한 여러 줄)에 적용
@@ -1203,8 +1208,8 @@
           pdf.setFontSize(9); pdf.text("-" + (i + 1) + "-", 74, 210 - 8, { align: "center" });
         }
         // 파일 이름은 영문·숫자로 (기기마다 한글 파일명이 깨지는 경우가 있어서) 예: SOLDIER-A_2026_11-12.pdf
-        const tt = current.title || "", yy = (tt.match(/(\d{4})/) || [])[1], mo = (tt.match(/([\d,]+)\s*월/) || [])[1];
-        const name = ["SOLDIER-" + pvTeam, yy, mo && mo.replace(/,/g, "-")].filter(Boolean).join("_") + ".pdf";
+        const tt = pvSrc.title || "", yy = (tt.match(/(\d{4})/) || [])[1], mo = (tt.match(/([\d,]+)\s*월/) || [])[1];
+        const name = ["SOLDIER-" + pvTeam, yy, pvSrc.long ? "long" : mo && mo.replace(/,/g, "-")].filter(Boolean).join("_") + ".pdf";
         const url = URL.createObjectURL(pdf.output("blob"));
         const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 60000);
@@ -1216,9 +1221,15 @@
       }
     }
     addEventListener("resize", pvFit);
-    function openPdf() { buildDoc(tab === "B" ? "B" : "A"); $("pv").classList.remove("hide"); $("pv").scrollTop = 0; pvFit(); }
+    function openPdf(src) { pvSrc = src; buildDoc(tab === "B" ? "B" : "A"); $("pv").classList.remove("hide"); $("pv").scrollTop = 0; pvFit(); }
     function closePdf() { $("pv").classList.add("hide"); document.title = "솔져팀"; }
-    $("pdfBtn").addEventListener("click", openPdf);
+    $("pdfBtn").addEventListener("click", () => openPdf(current));
+    $("ltPdf").addEventListener("click", () => {
+      if (!LT) return;
+      if ($("ltList").querySelector("textarea")) { toast("고치는 내용을 먼저 저장하거나 취소해 주세요"); return; }
+      openPdf({ long: true, id: "long" + LT.year, title: LT.year + "년 SOLDIER Team 장기 기도제목", verse: "",
+        people: LT.people.map(p => ({ name: p.name, team: p.team, text: ltItem(p.name).text })) });
+    });
     $("pvClose").addEventListener("click", closePdf);
     $("pvPrint").addEventListener("click", () => { $("doc").blur(); pvDownload(); });
     document.querySelector(".pv-bar").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) buildDoc(b.dataset.t); });
