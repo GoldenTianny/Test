@@ -181,6 +181,9 @@
     .lt-open { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 16px; padding: 14px; text-align: left;
       font-size: 16px; border: 1px solid #3a7d4f; background: #f1f7f1; color: #2c6540; border-radius: 8px; }
     .lt-open small { display: block; font-size: 12px; font-weight: 400; color: #666; margin-top: 3px; }
+    .lt-years { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 2px; }
+    .lt-years button { flex: none; padding: 7px 16px; border-radius: 20px; border-color: #3a7d4f; color: #2c6540; background: #fff; font-size: 14px; }
+    .lt-years button.on { background: #3a7d4f; color: #fff; }
     .lt-note { font-size: 13px; color: #666; padding: 14px 2px 0; }
     .lt-p { border-bottom: 1px solid #ddd; }
     .lt-name { display: flex; align-items: center; gap: 8px; width: 100%; padding: 15px 4px; border: none; border-radius: 0; background: none; text-align: left; font-size: 16px; }
@@ -332,7 +335,7 @@
       <h1>기도제목 <span class="admin-badge">관리자</span></h1>
       <div class="btns"><button id="newPeriodBtn">+ 새 기간</button><button id="tlHome">홈</button></div>
     </header>
-    <button class="lt-open hide" id="ltOpen"><span><span id="ltOpenT"></span><small>한 해 동안 품고 기도할 제목 · 사람별</small></span><span>›</span></button>
+    <button class="lt-open hide" id="ltOpen"><span><span id="ltOpenT"></span><small>한 해 동안 품고 기도할 제목 · 연도별로 볼 수 있어요</small></span><span>›</span></button>
     <div class="tl" id="tl"><div class="status">불러오는 중…</div></div>
   </section>
 
@@ -342,8 +345,9 @@
       <h1 id="ltTitle">장기 기도제목</h1>
       <div class="btns"><button id="ltPdf">PDF</button><button id="ltBack">목록</button></div>
     </header>
+    <div class="lt-years" id="ltYears"></div>
     <div class="tabs" id="ltTabs"><button data-team="A">A팀</button><button data-team="B">B팀</button></div>
-    <div class="lt-note">이름을 누르면 펼쳐져요.</div>
+    <div class="lt-note" id="ltNote">이름을 누르면 펼쳐져요.</div>
     <div id="ltList"></div>
   </section>
 
@@ -766,15 +770,31 @@
     // ---------- 사람별 장기(1년) 기도제목 ----------
     // 해마다 한 사람에 한 칸. 이름 목록은 그해 기간(2개월)의 사람들을 그대로 써요.
     const yearOf = p => String(p.starts_on || "").slice(0, 4);
-    let LT = null;
+    let LT = null, ltSeq = 0;
+    // 연도 버튼: 기간이 있는 해마다 하나. 그해의 마지막 기간 사람들을 이름 목록으로 써요.
+    function drawYears(id) {
+      const box = $("ltYears"), sel = yearOf(periods.find(p => p.id === id) || {}); box.innerHTML = "";
+      [...new Set(periods.map(yearOf))].sort().reverse().forEach(y => {
+        const b = document.createElement("button"); b.textContent = y + "년"; b.classList.toggle("on", y === sel);
+        b.addEventListener("click", () => {
+          if (y === sel) return;
+          if ($("ltList").querySelector("textarea")) { toast("고치는 내용을 먼저 저장하거나 취소해 주세요"); return; }
+          go({ v: "long", id: periods.filter(p => yearOf(p) === y).sort((a, b) => a.starts_on < b.starts_on ? 1 : -1)[0].id }, true);
+        });
+        box.appendChild(b);
+      });
+    }
     async function showLong(id) {
       show("longterm");
-      LT = null;
+      LT = null; const seq = ++ltSeq;
+      drawYears(id); $("ltNote").textContent = "";
       $("ltTitle").textContent = "장기 기도제목"; $("ltList").innerHTML = '<div class="status">불러오는 중…</div>';
       const [per, lon] = await Promise.all([rpc("get_period", { pid: id }).catch(() => null), rpc("get_longterm", { pid: id }).catch(() => null)]);
+      if (seq !== ltSeq) return;   // 그사이 다른 연도를 눌렀으면 무시
       if (!per || !per.ok || !lon || !lon.ok) { $("ltList").innerHTML = '<div class="status">불러오지 못했어요.</div>'; return; }
       LT = { pid: id, year: lon.year, editable: lon.editable, items: lon.items, people: per.people.filter(p => !isGroup(p)) };
       $("ltTitle").textContent = "🌳 " + LT.year + "년 장기 기도제목";
+      $("ltNote").textContent = "이름을 누르면 펼쳐져요." + (LT.editable ? "" : " 🔒 지난 해라 읽기만 할 수 있어요.");
       drawLong();
     }
     const ltNum = /^(\(?\d+[.)])\s*(.*)$/;
