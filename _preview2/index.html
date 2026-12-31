@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset="utf-8"><title>preview (fake data)</title><body style="margin:0;display:flex;gap:12px;background:#888">
+<script>
+var S=[["#goBible"],["#goBible",".bb-row"],["#goBible",".bb-row",".bb-goal .g1 button"],["#goBible",".bb-row",".bb-goal .g1 button","[data-v=pick]","[data-b=마]","[data-v=end]"]];
+S.forEach(function(st){var f=document.createElement("iframe");f.src="app.html";f.style.cssText="width:390px;height:980px;border:0;background:#fff;flex:none";document.body.appendChild(f);
+f.onload=function(){var d=f.contentDocument;d.getElementById("pw").value="x";d.getElementById("enter").click();var q=st.slice();
+(function n(){setTimeout(function(){if(!q.length)return;var e=d.querySelector(q.shift());if(e)e.click();n()},900)})()}});
+</script>
