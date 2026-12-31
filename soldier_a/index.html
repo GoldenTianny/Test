@@ -307,6 +307,59 @@
     .bb-admin b { color: #222; }
     .bb-admin input { margin-top: 8px; font-size: 13px; }
 
+    /* 경건의 시간 */
+    .menu-btn.qt { border-color: #3a7d4f; color: #2c6540; }
+    .qt-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; }
+    .qt-nav div { font-size: 19px; font-weight: 700; }
+    .qt-nav small { font-size: 12px; font-weight: 700; color: #fff; background: #3a7d4f; border-radius: 10px; padding: 2px 8px; margin-left: 6px; vertical-align: 2px; }
+    .qt-nav button { padding: 8px 18px; font-size: 16px; }
+    .qt-cal { margin-top: 12px; border: 1px solid #cfe0d3; border-radius: 8px; padding: 0 10px; }
+    .qt-cal summary { font-size: 14px; font-weight: 700; color: #2c6540; padding: 11px 2px; cursor: pointer; }
+    .qt-cal .bb-cal { margin: 4px 0 12px; }
+    .qt-cal .bb-c { min-height: 58px; }
+    .qt-cal .bb-c.done { background: #3a7d4f; border-color: #3a7d4f; }
+    .qt-cal .bb-c.done small { color: #e3f1e6; }
+    .qt-cal .bb-c.draft { border: 2px dashed #b3541e; }
+    .qt-cal .bb-key i { border-color: #3a7d4f; }
+    .qt-word { margin-top: 14px; padding: 14px; border: 1px solid #3a7d4f; border-radius: 8px; background: #f6faf6; }
+    .qt-word > b { display: block; font-size: 19px; color: #2c6540; line-height: 1.4; word-break: keep-all; }
+    .qt-word > span { display: block; font-size: 14px; color: #555; margin-top: 4px; }
+    .qt-word .bt { border-top-color: #cfe0d3; margin-top: 8px; }
+    .qt-word .bt summary { color: #2c6540; padding: 10px 0 4px; }
+    .qt-h { display: flex; align-items: center; gap: 8px; margin: 26px 0 0; padding-bottom: 8px; border-bottom: 2px solid #3a7d4f; font-size: 17px; font-weight: 700; }
+    .qt-h small { font-size: 13px; font-weight: 400; color: #777; }
+    .qt-h button { margin-left: auto; font-size: 12px; font-weight: 400; padding: 4px 10px; border-color: #bbb; color: #555; }
+    .qt-box { padding-top: 12px; }
+    .qt-box select { min-height: 44px; }
+    .qt-box label { font-size: 13px; font-weight: 700; color: #555; display: flex; flex-direction: column; gap: 6px; }
+    .qt-box .bb-seg button.on { background: #3a7d4f; }
+    .qt-seen { font-size: 13px; color: #555; line-height: 1.6; margin: 8px 2px; }
+    .qt-box textarea { min-height: 200px; line-height: 1.75; font-size: 16px; resize: vertical; }
+    .qt-st { font-size: 13px; color: #777; line-height: 1.6; min-height: 21px; margin: 6px 2px 0; }
+    .qt-st.bad { color: #d33; font-weight: 700; }
+    .qt-acts { display: flex; gap: 8px; margin-top: 8px; }
+    .qt-acts button { flex: none; }
+    .qt-acts .primary { flex: 1; background: #3a7d4f; border-color: #3a7d4f; padding: 13px 8px; font-size: 15px; }
+    .qt-acts .kakao { margin-left: auto; background: #fee500; border-color: #e5ce00; color: #3c1e1e; }
+    .qt-acts .del { border-color: #d33; color: #d33; }
+    .qt-badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 12px; border: 1px solid #3a7d4f; color: #2c6540; background: #f1f7f1; }
+    .qt-badge.me { border-color: #555; color: #fff; background: #555; }
+    .qt-text { white-space: pre-wrap; font-size: 16px; line-height: 1.8; padding: 10px 2px 4px; overflow-wrap: anywhere; }
+    .qt-post { border-bottom: 1px solid #ddd; padding: 12px 2px; }
+    .qt-post b { font-size: 15px; } .qt-post small { font-size: 12px; color: #999; margin-left: 6px; }
+    .qt-post .qt-text { font-size: 15px; padding: 6px 0 0; }
+    .qt-pin { margin: 10px 0; padding: 14px; border: 1px solid #555; border-radius: 8px; background: #fafafa; display: flex; flex-direction: column; gap: 10px; }
+    .qt-pin p { margin: 0; font-size: 14px; line-height: 1.6; color: #333; }
+    .qt-pin .chk { flex-direction: row; align-items: center; gap: 8px; font-size: 14px; font-weight: 400; }
+    .qt-pin .chk input { width: 20px; height: 20px; flex: none; margin: 0; }
+    .qt-pin .qt-acts { margin: 0; } .qt-pin .err { min-height: 0; line-height: 1.5; }
+    .qt-lock { font-size: 14px; color: #555; line-height: 1.6; padding: 10px 12px; margin-bottom: 12px; background: #f5f5f5; border-radius: 8px; }
+    .qt-lock button { display: block; margin-top: 8px; }
+    .qt-diff { margin-top: 12px; padding: 12px; border: 1px solid #b3541e; border-radius: 8px; background: #fdf8f4; font-size: 14px; line-height: 1.6; }
+    .qt-diff .qt-text { font-size: 14px; max-height: 240px; overflow-y: auto; border-top: 1px dashed #d9935f; margin-top: 8px; }
+    .qt-links { display: flex; gap: 16px; margin-top: 12px; }
+    .qt-links button { border: none; background: none; padding: 4px 0; font-size: 13px; font-weight: 400; color: #777; text-decoration: underline; }
+
     /* 기간 상세 */
     .period-label { font-size: 13px; font-weight: 700; color: #555; padding-top: 14px; }
     .readonly { font-size: 12px; color: #888; margin-top: 4px; }
@@ -424,7 +477,7 @@
       <button class="menu-btn" id="goPrayers"><span>🙏</span>기도제목</button>
       <button class="menu-btn xmas" id="goXmas"><span>🎄</span>크리스마스 교제</button>
       <button class="menu-btn bible" id="goBible"><span>📖</span>성경통독</button>
-      <div class="menu-btn soon">준비 중</div>
+      <button class="menu-btn qt" id="goQt"><span>🌿</span>경건의 시간</button>
     </div>
   </section>
 
@@ -460,6 +513,15 @@
       <div class="btns"><button id="bpBack">목록</button></div>
     </header>
     <div id="bpBody"><div class="status">불러오는 중…</div></div>
+  </section>
+
+  <!-- 경건의 시간 -->
+  <section class="hide" id="qt">
+    <header>
+      <h1>🌿 경건의 시간</h1>
+      <div class="btns"><button id="qtShare">공유</button><button id="qtHome">홈</button></div>
+    </header>
+    <div id="qtBody"><div class="status">불러오는 중…</div></div>
   </section>
 
   <!-- 타임라인 -->
@@ -536,9 +598,9 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="bible-videos.js?v=4"></script>
-  <script src="../bible/bible-text.js?v=4"></script>
-  <script src="../update.js?v=4"></script>
+  <script src="bible-videos.js?v=5"></script>
+  <script src="../bible/bible-text.js?v=5"></script>
+  <script src="../update.js?v=5"></script>
   <script>
     // Supabase 프로젝트 주소와 공개 키. 공개 키라도 비밀번호 없이는 아무것도 읽거나 쓸 수 없어요.
     const SUPABASE_URL = "https://rkrzgrdeqyvuwdbhiumz.supabase.co";
@@ -584,14 +646,14 @@
     }
 
     // ---------- 화면 전환 (휴대폰 뒤로가기도 동작) ----------
-    const SECTIONS = ["login", "home", "xmas", "bible", "bibleP", "timeline", "longterm", "periodForm", "main"];
+    const SECTIONS = ["login", "home", "xmas", "bible", "bibleP", "qt", "timeline", "longterm", "periodForm", "main"];
     function show(id) { SECTIONS.forEach(k => $(k).classList.toggle("hide", k !== id)); window.scrollTo(0, 0); }
-    // 바로 가는 주소: 기도제목 = prayer/, 성경통독 = bible/ (그 폴더의 index.html 이 #prayer, #bible 을 붙여 이 화면으로 보내요)
-    const HERE = new URL(".", location.href).href, PART = { timeline: "prayer", long: "prayer", period: "prayer", form: "prayer", bible: "bible", bibleP: "bible" };
+    // 바로 가는 주소: 기도제목 = prayer/, 성경통독 = bible/, 경건의 시간 = qt/ (그 폴더의 index.html 이 #prayer, #bible, #qt 를 붙여 이 화면으로 보내요)
+    const HERE = new URL(".", location.href).href, PART = { timeline: "prayer", long: "prayer", period: "prayer", form: "prayer", bible: "bible", bibleP: "bible", qt: "qt" };
     const partOf = state => PART[state && state.v] || "", linkOf = part => HERE + (part ? part + "/" : "");
     document.head.append(Object.assign(document.createElement("base"), { href: HERE }));   // 주소가 바뀌어도 그림은 이 폴더에서 찾기
     let back = AppUpdate.resume("soldier"), backDay = back && back.day;   // 스스로 새로고침하기 앞에 보던 화면
-    let startAt = { "#prayer": "timeline", "#bible": "bible" }[location.hash] || "home", pageTitle = "솔져팀";
+    let startAt = { "#prayer": "timeline", "#bible": "bible", "#qt": "qt" }[location.hash] || "home", pageTitle = "솔져팀";
     function go(state, replace) {
       const f = replace ? "replaceState" : "pushState";
       try { history[f](state, "", linkOf(partOf(state))); } catch (e) { try { history[f](state, ""); } catch (x) {} }
@@ -602,13 +664,18 @@
       if (navigator.share) { try { await navigator.share({ title, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(url); toast("주소를 복사했어요. 카카오톡에 붙여넣기 하세요."); } catch (e) { prompt("이 주소를 복사해서 보내세요", url); }
     }
+    async function sendText(text) {
+      if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+      try { await navigator.clipboard.writeText(text); toast("내용을 복사했어요. 카카오톡에 붙여넣기 하세요."); } catch (e) { toast("공유하지 못했어요. 다른 브라우저에서 열어 주세요."); }
+    }
     function route(state) {
-      document.title = pageTitle = { prayer: "솔져팀 기도제목", bible: "솔져팀 성경통독" }[partOf(state)] || "솔져팀";
+      document.title = pageTitle = { prayer: "솔져팀 기도제목", bible: "솔져팀 성경통독", qt: "솔져팀 경건의 시간" }[partOf(state)] || "솔져팀";
       if (!state || state.v === "home") return show("home");
       if (state.v === "timeline") return showTimeline(true);
       if (state.v === "xmas") return showXmas();
       if (state.v === "bible") return showBible(state.year);
       if (state.v === "bibleP") return showBiblePerson(state.year, state.name);
+      if (state.v === "qt") return showQt(state.day);
       if (state.v === "long") return showLong(state.id);
       if (state.v === "period") return openPeriod(state.id);
       if (state.v === "form") return showForm(state.id);
@@ -1317,8 +1384,7 @@
       share.addEventListener("click", async () => {
         const vids = seqs.flatMap(vidsOf), text = ["📖 성경통독 " + dText(iso)].concat(seqs.map((s, i) => { let t = sumOf(s); if (cust && i && t === sumOf(seqs[i - 1])) t = ""; return "\n[" + refText([s]) + "]" + (t ? "\n" + t.trim() : ""); }))
           .concat(vids.length ? ["\n🎬 영상"] : [], vids.map(v => v.join(" "))).join("\n");
-        if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
-        try { await navigator.clipboard.writeText(text); toast("내용을 복사했어요. 카카오톡에 붙여넣기 하세요."); } catch (e) { toast("공유하지 못했어요. 다른 브라우저에서 열어 주세요."); }
+        sendText(text);
       });
     }
     async function markDone(seqs, on, btn) {
@@ -1364,6 +1430,263 @@
     $("bbHome").addEventListener("click", () => go({ v: "home" }));
     $("bpBack").addEventListener("click", () => go({ v: "bible", year: BP ? BP.year : undefined }));
     $("bbTabs").addEventListener("click", e => { const b = e.target.closest("button[data-team]"); if (!b || !BB) return; tab = b.dataset.team; store.set(TAB_KEY, tab); drawBible(); });
+
+    // ---------- 경건의 시간 ----------
+    // 날짜별 말씀은 매월 초에 서버(sa_devotion_days)에 넣어요. 묵상은 한 사람이 하루에 하나, 적을 때마다 팀 모두 보기 / 나만 보기를 골라요.
+    // 나만 보기 글은 서버가 개인 비밀번호를 확인하고 준 열쇠(QT_KEY)가 있을 때만 내줘요. 쓰던 글은 저장할 때까지 이 휴대폰(QT_DRAFT)에 남아 있어요.
+    const QT_KEY = "soldier.qt.key.", QT_DRAFT = "soldier.qt.draft.", QT_SEE = "soldier.qt.see", QT_CAL = "soldier.qt.cal", QT_MAX = 10000;
+    let QT = null, qtSeq = 0;
+    const qtMe = () => { const n = store.get(BB_ME); return QT && QT.M.people.some(p => p.name === n) ? n : ""; };
+    const qtKey = n => { if (!n) return ""; try { return localStorage.getItem(QT_KEY + n) || sessionStorage.getItem(QT_KEY + n) || ""; } catch (e) { return QT_MEM[n] || ""; } };
+    const QT_MEM = {};
+    function qtSetKey(n, key, keep) {
+      QT_MEM[n] = key;
+      try { localStorage.removeItem(QT_KEY + n); sessionStorage.removeItem(QT_KEY + n); if (key) (keep ? localStorage : sessionStorage).setItem(QT_KEY + n, key); } catch (e) {}
+    }
+    const qtDraft = {
+      get: (d, n) => { try { return JSON.parse(localStorage.getItem(QT_DRAFT + d + "." + n)); } catch (e) { return null; } },
+      set: (d, n, v) => { try { localStorage.setItem(QT_DRAFT + d + "." + n, JSON.stringify(v)); return true; } catch (e) { return false; } },
+      del: (d, n) => { try { localStorage.removeItem(QT_DRAFT + d + "." + n); } catch (e) {} }
+    };
+    // 말씀 표기 읽기: "롬1:1-17", "로마서 4장", "시149-150", "롬1:18-2:3" → { label, short, texts }. 못 알아보면 적힌 그대로 보여 주고 본문은 없음
+    const QT_BOOK = {}; BB_KEYS.forEach(k => { QT_BOOK[k] = QT_BOOK[BB_BOOKS[k]] = k; });
+    function qtRef(ref) {
+      const text = String(ref || "").trim(), raw = { label: text, short: ["", text], texts: [] }, out = [];
+      for (const x of text.split(/\s*[,，]\s*/)) {
+        const m = x.replace(/\s+/g, "").match(/^([가-힣]+?)(\d.*)?$/), k = m && QT_BOOK[m[1]]; if (!k) return raw;
+        const v = (m[2] || (BB_LEN[BB_KEYS.indexOf(k)] === 1 ? "1" : "")).replace(/[장편절]/g, "").replace(/[~–—]/g, "-").match(/^(\d+)(?::(\d+))?(?:-(?:(\d+):)?(\d+))?$/); if (!v) return raw;
+        const c1 = +v[1], v1 = +v[2] || 0, c2 = +v[3] || (v1 ? c1 : +v[4] || c1), v2 = v1 ? +v[4] || v1 : 0, u = k === "시" ? "편" : "장", max = BB_LEN[BB_KEYS.indexOf(k)];
+        if (c1 < 1 || c2 < c1 || c2 > max || (v[3] && !v1) || (c1 === c2 && v2 < v1)) return raw;
+        const texts = []; for (let c = c1; c <= c2; c++) texts.push({ no: BB_KEYS.indexOf(k) + 1, c, name: BB_BOOKS[k] + " " + c + u, ...(v1 && c1 === c2 ? { from: v1, to: v2 } : {}) });
+        out.push({ k, rest: x.replace(/\s+/g, "").replace(m[1], "").replace(/[장편절]/g, ""), texts,
+          label: BB_BOOKS[k] + " " + (!v1 ? c1 + (c2 > c1 ? "–" + c2 : "") + u : c1 === c2 ? c1 + u + " " + v1 + (v2 > v1 ? "–" + v2 : "") + "절" : c1 + u + " " + v1 + "절–" + c2 + u + " " + v2 + "절") });
+      }
+      return { label: out.map(x => x.label).join(", "), short: [out[0].k, out[0].rest + (out.length > 1 ? " 외" : "")], texts: out.flatMap(x => x.texts) };
+    }
+    const qtTime = iso => { const t = new Date(iso); return (t.getMonth() + 1) + "/" + t.getDate() + " " + String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0"); };
+    const qtBtn = (cls, text, f) => { const b = el2("button", cls); b.type = "button"; b.textContent = text; b.addEventListener("click", f); return b; };
+    const qtArgs = () => { const n = store.get(BB_ME); return { p_name: n || null, p_key: qtKey(n) || null }; };
+    async function qtMonth(day) { let r = null; try { r = await rpc("get_devotion_month", { p_month: day || null, ...qtArgs() }); } catch (e) {} return r && r.ok ? r : null; }
+    // 처음 보여 줄 날: 오늘. 오늘 말씀이 없고 곧(7일 안에) 시작하면 그 첫날
+    const qtStart = M => !M.days[M.today] && M.next && dNum(M.next) - dNum(M.today) <= 7 ? M.next : M.today;
+
+    async function showQt(day) {
+      show("qt"); const sq = ++qtSeq; QT = null;
+      $("qtBody").innerHTML = '<div class="status">불러오는 중…</div>';
+      let M = await qtMonth(day); if (sq !== qtSeq) return;
+      if (M && !day) { day = qtStart(M); if (day.slice(0, 7) !== M.month) { M = await qtMonth(day); if (sq !== qtSeq) return; } }
+      if (!M) { const e = el2("div", "status"); e.append("불러오지 못했어요. ", qtBtn("", "다시", () => showQt(day))); $("qtBody").innerHTML = ""; $("qtBody").append(e); return; }
+      QT = { M, day, C: M, D: null }; qtDraw();
+    }
+    // 다른 날로: 뒤로가기는 홈으로 가도록 주소 기록은 바꿔치기만 해요
+    async function qtGo(day) {
+      const Q = QT; if (!Q || day === Q.day) return;
+      if (day.slice(0, 7) !== Q.M.month) {
+        if (Q.C.month === day.slice(0, 7)) Q.M = Q.C;
+        else { const sq = ++qtSeq, M = await qtMonth(day); if (sq !== qtSeq) return; if (!M) { toast("불러오지 못했어요. 다시 눌러 주세요."); return; } Q.M = Q.C = M; }
+      }
+      Q.day = day; Q.D = null; qtDraw();
+    }
+    function qtDraw() {
+      const { M, day } = QT, body = $("qtBody"), W = M.days[day] || { ref: "", note: "" }; body.innerHTML = "";
+      try { history.replaceState({ v: "qt", day }, ""); } catch (e) {}
+      const nav = el2("div", "qt-nav"), t = el2("div"); t.textContent = dText(day);
+      if (day === M.today) { const s = el2("small"); s.textContent = "오늘"; t.append(s); }
+      const prev = qtBtn("", "‹", () => qtGo(dIso(dNum(day) - 1))), next = qtBtn("", "›", () => qtGo(dIso(dNum(day) + 1)));
+      prev.setAttribute("aria-label", "전날"); next.setAttribute("aria-label", "다음 날");
+      prev.disabled = day <= M.first + "-01"; next.disabled = dIso(dNum(day) + 1).slice(0, 7) > M.last;
+      nav.append(prev, t, next);
+      const cal = el2("details", "qt-cal"), sm = el2("summary"), grid = el2("div", "bb-cal"); grid.id = "qtCal"; sm.textContent = "📅 한 달 말씀 보기";
+      cal.open = !!store.get(QT_CAL); cal.addEventListener("toggle", () => store.set(QT_CAL, cal.open ? "1" : "")); cal.append(sm, grid);
+      const word = el2("div", "qt-word"), b = el2("b"), R = qtRef(W.ref);
+      b.textContent = W.ref ? R.label : "아직 말씀이 올라오지 않은 날이에요"; word.append(b);
+      if (!W.ref) { const s = el2("span"); s.textContent = "묵상은 먼저 적어도 돼요."; word.append(s); }
+      if (W.note) { const s = el2("span"); s.textContent = "🌏 " + W.note; word.append(s); }
+      if (R.texts.length) { BibleText.show(word, R.texts); word.append(BibleText.source()); }
+      const mine = el2("div"), team = el2("div"); mine.id = "qtMine"; team.id = "qtTeam";
+      body.append(nav, cal, word, mine, team); qtDrawCal(); qtLoad();
+    }
+    function qtDrawCal() {
+      const Q = QT, C = Q.C, box = $("qtCal"), [y, m] = C.month.split("-").map(Number), me = qtMe(); box.innerHTML = "";
+      const top = el2("div", "bb-mon"), title = el2("span"); title.textContent = y + "년 " + m + "월";
+      const move = async k => { const M = await qtMonth(new Date(Date.UTC(y, m - 1 + k, 1)).toISOString().slice(0, 10)); if (QT !== Q) return; if (!M) { toast("불러오지 못했어요. 다시 눌러 주세요."); return; } Q.C = M; qtDrawCal(); };
+      const p = qtBtn("", "‹", () => move(-1)), n = qtBtn("", "›", () => move(1)); p.setAttribute("aria-label", "이전 달"); n.setAttribute("aria-label", "다음 달");
+      p.disabled = C.month <= C.first; n.disabled = C.month >= C.last; top.append(p, title, n);
+      const g = el2("div", "bb-grid"); [...DOW].forEach(w => { const e = el2("div", "dow"); e.textContent = w; g.append(e); });
+      const first = dNum(C.month + "-01"), pad = new Date(first * 864e5).getUTCDay(), days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      for (let i = 0; i < pad; i++) g.append(el2("div"));
+      for (let i = 0; i < days; i++) {
+        const iso = dIso(first + i), W = C.days[iso], wrote = C.mine.includes(iso), draft = me && !!qtDraft.get(iso, me), c = qtBtn("bb-c", String(i + 1), () => { qtGo(iso); $("qtBody").scrollIntoView({ block: "start" }); });
+        if (W && W.ref) qtRef(W.ref).short.forEach(s => { if (s) { const e = el2("small"); e.textContent = s; c.append(e); } });
+        c.classList.toggle("done", wrote); c.classList.toggle("draft", draft); c.classList.toggle("today", iso === C.today); c.classList.toggle("sel", iso === Q.day);
+        c.setAttribute("aria-label", dText(iso) + (W ? " " + qtRef(W.ref).label : "") + (wrote ? " 묵상 적음" : "") + (draft ? " 저장 안 한 글 있음" : ""));
+        g.append(c);
+      }
+      const key = el2("div", "bb-key"); key.innerHTML = '<span><i style="background:#3a7d4f"></i>내가 적은 날</span><span><i style="border:2px dashed #b3541e"></i>쓰다가 저장 안 한 날</span>';
+      box.append(top, g, key);
+    }
+    // 그날 묵상 받아오기
+    async function qtLoad() {
+      const Q = QT, day = Q.day, me = qtMe(), box = $("qtMine"), team = $("qtTeam"); team.innerHTML = "";
+      box.innerHTML = '<div class="status">묵상을 불러오는 중…</div>';
+      const key = qtKey(me); let r = null; try { r = await rpc("get_devotion_day", { p_day: day, p_name: me || null, p_key: key || null }); } catch (e) {}
+      if (QT !== Q || Q.day !== day || qtMe() !== me || !document.body.contains(box)) return;
+      if (!r || !r.ok) {
+        const e = el2("div", "status"); e.append("묵상을 불러오지 못했어요. ", qtBtn("", "다시", qtLoad));
+        if (me && qtDraft.get(day, me)) { const s = el2("div", "qt-st"); s.textContent = "쓰던 글은 이 휴대폰에 그대로 남아 있어요."; e.append(s); }
+        box.innerHTML = ""; box.append(e); return;
+      }
+      if (key && !r.open) qtSetKey(me, "");   // 다른 휴대폰에서 비밀번호를 바꿔 끊긴 열쇠
+      Q.D = r; qtDrawMine(); qtDrawTeam();
+    }
+    function qtDrawTeam() {
+      const box = $("qtTeam"), me = qtMe(), posts = QT.D.posts.filter(p => p.name !== me); box.innerHTML = "";
+      const h = el2("div", "qt-h"), n = el2("small"); h.append("팀 묵상", n); n.textContent = posts.length ? posts.length + "명" : ""; box.append(h);
+      if (!posts.length) { const e = el2("div", "empty"); e.textContent = "아직 함께 보는 묵상이 없어요."; box.append(e); return; }
+      posts.forEach(p => {
+        const d = el2("div", "qt-post"), b = el2("b"), s = el2("small"), t = el2("div", "qt-text"); b.textContent = p.name; s.textContent = qtTime(p.updated); t.textContent = p.body;
+        d.append(b, s, t); box.append(d);
+      });
+    }
+    function qtDrawMine(edit) {
+      const Q = QT, day = Q.day, D = Q.D, me = qtMe(), box = $("qtMine"); box.innerHTML = "";
+      const h = el2("div", "qt-h"), who = el2("small"), wrap = el2("div", "qt-box"); h.append("내 묵상", who); box.append(h, wrap);
+      if (!me) {
+        const l = el2("label"), s = el2("select"); l.append("이 휴대폰을 쓰는 사람의 이름을 골라 주세요", s); s.append(new Option("이름 고르기", ""));
+        ["A", "B"].forEach(t => { const g = el2("optgroup"); g.label = t + "팀"; Q.M.people.filter(p => p.team === t).forEach(p => g.append(new Option(p.name, p.name))); if (g.children.length) s.append(g); });
+        s.addEventListener("change", () => { if (!s.value) return; store.set(BB_ME, s.value); s.blur(); showQt(day); }); wrap.append(l); return;
+      }
+      who.textContent = me;
+      h.append(qtBtn("", "이름 바꾸기", () => { store.set(BB_ME, ""); Q.D = { ...D, posts: D.posts.filter(p => !p.private), open: false, pin: false }; qtDrawMine(); qtDrawTeam(); qtDrawCal(); }));
+      const post = D.posts.find(p => p.name === me); let draft = qtDraft.get(day, me);
+      if (draft && post && draft.body.trim() === post.body && draft.private === post.private) { qtDraft.del(day, me); draft = null; }
+      const lock = text => { const d = el2("div", "qt-lock"); d.append(text, qtBtn("", "비밀번호 넣기", () => d.replaceWith(qtPin(false, qtReload, () => qtDrawMine())))); wrap.append(d); };
+      if (draft && draft.private && !D.open) return lock("🔒 나만 보기로 쓰다가 저장하지 않은 글이 있어요. 비밀번호를 넣으면 이어서 쓸 수 있어요.");
+      if (post && !draft && !edit) return qtView(wrap, post);
+      if (D.pin && !D.open && !post) lock("🔒 나만 보기로 적은 글은 비밀번호를 넣어야 보여요.");
+      qtEdit(wrap, post, draft);
+    }
+    // 열쇠나 저장한 글이 바뀌면 달력과 그날 묵상을 다시 받아요
+    async function qtReload() {
+      const Q = QT; if (!Q) return; await qtLoad(); const M = await qtMonth(Q.C.month + "-01"); if (QT !== Q || !M) return;
+      if (Q.M.month === M.month) Q.M = M; Q.C = M; qtDrawCal();
+    }
+    function qtView(wrap, post) {
+      const day = QT.day, b = el2("span", "qt-badge" + (post.private ? " me" : "")), t = el2("div", "qt-text"), s = el2("div", "qt-st"), acts = el2("div", "qt-acts");
+      b.textContent = post.private ? "🔒 나만 보기" : "👥 팀 모두 보기"; t.textContent = post.body; s.textContent = "✓ " + qtTime(post.updated) + " 저장됨";
+      const ref = (QT.M.days[day] || {}).ref;
+      const del = qtBtn("del", "지우기", async () => {
+        if (!confirm(dText(day) + " 묵상을 지울까요? 지우면 되돌릴 수 없어요.")) return; del.disabled = true;
+        const r = await qtSend(day, post.name, "", post.private, post.ver);
+        if (r && r.ok) { toast("지웠어요"); qtReload(); return; }
+        del.disabled = false; toast(r && r.error === "conflict" ? "그사이 글이 바뀌었어요. 다시 불러올게요." : "지우지 못했어요. 다시 시도해 주세요."); if (r && r.error === "conflict") qtReload();
+      });
+      acts.append(qtBtn("", "고치기", () => { qtDrawMine(true); }), del,
+        qtBtn("kakao", "카톡 공유", () => sendText(["🌿 경건의 시간 " + dText(day), ref ? qtRef(ref).label : "", "\n" + post.body, "\n- " + post.name].filter(Boolean).join("\n"))));
+      wrap.append(b, t, s, acts); qtLinks(wrap);
+    }
+    function qtLinks(wrap) {
+      if (!QT.D.open) return; const l = el2("div", "qt-links"), me = qtMe();
+      l.append(qtBtn("", "나만 보기 비밀번호 바꾸기", () => l.replaceWith(qtPin(true, () => { toast("비밀번호를 바꿨어요"); qtDrawMine(); }, () => qtDrawMine()))),
+        qtBtn("", "이 휴대폰에서 잠그기", () => { qtSetKey(me, ""); qtReload(); }));
+      wrap.append(l);
+    }
+    // 저장 요청. 20초 안에 답이 없으면 저장 못 한 것으로 보고 알려 줘요 (다시 저장하면 버전으로 겹침을 가려내요)
+    const qtSend = (day, name, body, priv, ver) => Promise.race([
+      rpc("save_devotion", { p_day: day, p_name: name, p_body: body, p_private: priv, p_ver: ver || "", p_key: qtKey(name) || null }).catch(() => null),
+      new Promise(r => setTimeout(r, 20000, null))]);
+    function qtEdit(wrap, post, draft) {
+      const Q = QT, day = Q.day, me = qtMe(), last = store.get(QT_SEE);
+      const E = { ver: draft ? draft.ver : post ? post.ver : "", priv: draft ? draft.private : post ? post.private : last === "me" ? (Q.D.open ? true : null) : last === "team" ? false : null };
+      const seg = el2("div", "bb-seg"), seen = el2("div", "qt-seen"), slot = el2("div"), ta = el2("textarea"), st = el2("div", "qt-st"), acts = el2("div", "qt-acts"), diff = el2("div");
+      const say = (text, bad) => { st.textContent = text; st.classList.toggle("bad", !!bad); };
+      const unlocked = () => { Q.D.open = Q.D.pin = true; wrap.querySelectorAll(".qt-lock").forEach(x => x.remove()); };
+      const pick = v => { E.priv = v; store.set(QT_SEE, v ? "me" : "team"); slot.innerHTML = ""; paint(); if (ta.value.trim() || post) keep(); };
+      const bTeam = qtBtn("", "👥 팀 모두 보기", () => pick(false)), bMe = qtBtn("", "🔒 나만 보기", () => {
+        if (Q.D.open) return pick(true);
+        slot.innerHTML = ""; slot.append(qtPin(false, () => { unlocked(); pick(true); }, () => { slot.innerHTML = ""; }));
+      });
+      const save = qtBtn("primary", "", () => send());
+      const paint = () => {
+        bTeam.classList.toggle("on", E.priv === false); bMe.classList.toggle("on", E.priv === true); bTeam.setAttribute("aria-pressed", E.priv === false); bMe.setAttribute("aria-pressed", E.priv === true);
+        seen.textContent = E.priv === null ? "이 묵상을 누가 볼지 먼저 골라 주세요." : E.priv ? "나만 볼 수 있어요. 내 비밀번호를 넣어야 보이고, 팀 묵상에는 나오지 않아요." : "저장하면 팀 비밀번호로 들어온 사람 모두가 볼 수 있어요.";
+        save.textContent = E.priv === null ? "누가 볼지 골라 주세요" : E.priv ? "🔒 나만 보기로 저장" : "👥 팀 모두 보기로 저장";
+        save.disabled = E.priv === null || !ta.value.trim();
+      };
+      // 글자를 칠 때마다 이 휴대폰에 남겨요
+      const keep = () => {
+        if (!ta.value.trim() && !post) { qtDraft.del(day, me); say(""); return; }
+        if (post && ta.value.trim() === post.body && E.priv === post.private) { qtDraft.del(day, me); say(""); return; }
+        if (qtDraft.set(day, me, { body: ta.value, private: E.priv, ver: E.ver })) say("아직 저장 전이에요. 쓰던 글은 이 휴대폰에 남아 있어요.");
+        else say("아직 저장 전이에요. 이 휴대폰에는 쓰던 글을 남길 수 없으니 화면을 닫기 전에 저장해 주세요.", true);
+      };
+      const grow = () => { ta.style.height = "auto"; ta.style.height = Math.max(200, ta.scrollHeight + 4) + "px"; };
+      ta.maxLength = QT_MAX; ta.placeholder = "말씀에서 깨달은 것, 적용할 것을 적어 보세요"; ta.value = draft ? draft.body : post ? post.body : "";
+      ta.addEventListener("input", () => { keep(); paint(); grow(); });
+      const here = () => QT === Q && Q.day === day && qtMe() === me && document.body.contains(ta);
+      const busy = on => { ta.readOnly = on; [bTeam, bMe, save, ...acts.children].forEach(b => b.disabled = on); if (!on) paint(); };
+      const done = p => {   // 서버가 돌려준 글이 보낸 글과 같을 때만 임시로 남긴 글을 지워요
+        qtDraft.del(day, me); toast(here() ? "저장했어요" : dText(day) + " 묵상을 저장했어요"); if (QT !== Q) return;
+        [Q.M, Q.C].forEach(M => { if (M.month === day.slice(0, 7) && !M.mine.includes(day)) M.mine.push(day); });
+        if (here()) { Q.D.posts = Q.D.posts.filter(x => x.name !== me).concat(p); qtDrawMine(); } if ($("qtCal")) qtDrawCal();
+      };
+      const send = async () => {
+        const body = ta.value.trim(), priv = E.priv; if (!body || priv === null) return;
+        diff.innerHTML = ""; keep(); busy(true); say("저장하는 중…");
+        const r = await qtSend(day, me, body, priv, E.ver), same = r && r.post && r.post.body === body && r.post.private === priv;
+        if (same) return done(r.post);   // 저장됨 (답을 못 받아 다시 눌렀는데 이미 저장돼 있던 때도)
+        if (!here()) { toast(dText(day) + " 묵상을 저장하지 못했어요. 그날을 열면 쓰던 글이 남아 있어요."); return; }
+        busy(false);
+        if (r && r.error === "pin") {
+          Q.D.open = false; Q.D.pin = true; qtSetKey(me, ""); say("나만 보기 비밀번호를 넣으면 이어서 저장할게요.", true); slot.innerHTML = "";
+          slot.append(qtPin(false, () => { unlocked(); slot.innerHTML = ""; send(); }, () => { slot.innerHTML = ""; }));
+        } else if (r && r.error === "conflict" && !r.post) { E.ver = ""; send(); }   // 다른 곳에서 지운 글: 새로 저장
+        else if (r && r.error === "conflict") {
+          say("아직 저장하지 않았어요. 아래에서 골라 주세요.", true);
+          const d = el2("div", "qt-diff"), t = el2("div", "qt-text"), a = el2("div", "qt-acts"); t.textContent = r.post.body;
+          a.append(qtBtn("", "지금 쓴 글로 바꾸기", () => { E.ver = r.post.ver; send(); }), qtBtn("", "저장된 글 그대로 두기", () => { qtDraft.del(day, me); qtReload(); }));
+          d.append("이날 이미 저장된 내 묵상이 있어요 (" + qtTime(r.post.updated) + ").", t, a); diff.append(d);
+        } else {
+          say(r && r.error === "pw" ? "팀 비밀번호가 바뀌었어요. 쓴 글은 이 휴대폰에 남아 있으니 다시 들어와서 저장해 주세요." : r && r.error === "name" ? "이 이름은 지금 팀 명단에 없어요. 이름을 확인해 주세요."
+            : r && r.error === "input" ? "너무 먼 날짜라 아직 저장할 수 없어요." : "저장하지 못했어요. 쓴 글은 이 휴대폰에 남아 있어요. 인터넷을 확인하고 다시 눌러 주세요.", true);
+          save.textContent = "다시 저장";
+        }
+      };
+      if (post) acts.append(qtBtn("", "취소", () => { if (qtDraft.get(day, me) && !confirm("고친 내용을 버리고 저장된 글로 돌아갈까요?")) return; qtDraft.del(day, me); qtDrawMine(); qtDrawCal(); }));
+      acts.append(save); seg.append(bTeam, bMe); wrap.append(seg, seen, slot, ta, st, diff, acts); if (!post) qtLinks(wrap); paint(); grow();
+      if (draft) say("저장하지 않은 글이 남아 있어서 이어서 보여 드려요.", true);
+    }
+    // 개인 비밀번호 칸. change = 바꾸기, 아니면 처음이면 정하기, 있으면 넣기
+    function qtPin(change, onOk, onCancel) {
+      const D = QT.D, me = qtMe(), box = el2("div", "qt-pin"), make = change || !D.pin;
+      const msg = el2("p"), a = el2("input"), b = el2("input"), chk = el2("label", "chk"), err = el2("div", "err"), acts = el2("div", "qt-acts"), keep = el2("input");
+      msg.textContent = change ? "새 비밀번호를 정해 주세요. 다른 휴대폰에서는 새 비밀번호를 다시 넣어야 해요." : make ? "나만 보기에 쓸 내 비밀번호를 정해 주세요. 4자 이상, 팀 비밀번호와 다르게요. 다음부터는 이 비밀번호로 열어요." : me + " 님의 나만 보기 비밀번호를 넣어 주세요.";
+      [a, b].forEach(x => { x.type = "password"; x.maxLength = 64; x.autocomplete = "off"; }); a.placeholder = "내 비밀번호"; b.placeholder = "한 번 더";
+      keep.type = "checkbox"; keep.checked = true; chk.append(keep, "이 휴대폰에서 기억하기");
+      const go = async () => {
+        if (a.value.length < 4) { err.textContent = "4자 이상으로 넣어 주세요."; a.focus(); return; }
+        if (make && a.value !== b.value) { err.textContent = "두 칸이 서로 달라요."; b.focus(); return; }
+        ok.disabled = true; err.textContent = ""; let r = null;
+        try { r = await rpc(make ? "set_devotion_pin" : "open_devotion", { p_name: me, p_pin: a.value, ...(change ? { p_key: qtKey(me) } : {}) }); } catch (e) {}
+        ok.disabled = false; if (!document.body.contains(box)) return;
+        if (r && r.ok) { qtSetKey(me, r.key, keep.checked); D.pin = D.open = true; return onOk(); }
+        if (r && r.error === "exists" && !change) { D.pin = true; const n = qtPin(false, onOk, onCancel); box.replaceWith(n); n.querySelector(".err").textContent = "이미 정해 둔 비밀번호가 있어요. 그 비밀번호를 넣어 주세요."; return; }
+        err.textContent = !r ? "확인하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요." : r.error === "wrong" ? "비밀번호가 맞지 않아요." : r.error === "locked" ? "여러 번 틀려서 잠시 멈췄어요. " + qtTime(r.until) + " 뒤에 다시 넣어 주세요."
+          : r.error === "same" ? "팀 비밀번호와 다르게 정해 주세요." : r.error === "exists" ? "이 휴대폰의 잠금이 풀려 있지 않아요. 비밀번호를 먼저 넣어 주세요." : "확인하지 못했어요. 다시 시도해 주세요.";
+      };
+      const ok = qtBtn("primary", make ? "정하기" : "열기", go);
+      [a, b].forEach(x => x.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); if (x === a && make) b.focus(); else go(); } }));
+      acts.append(qtBtn("", "취소", onCancel), ok); box.append(msg, a); if (make) box.append(b); box.append(chk, err, acts); return box;
+    }
+    // 화면을 켜 둔 채 날이 바뀌었으면 돌아왔을 때 오늘로 (쓰던 글이 있으면 그대로)
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden || !QT || $("qt").classList.contains("hide")) return;
+      const now = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), ta = $("qtBody").querySelector("textarea");
+      if (now !== QT.M.today && QT.day <= QT.M.today && !(ta && ta.value)) showQt();
+    });
+    $("goQt").addEventListener("click", () => go({ v: "qt" }));
+    $("qtHome").addEventListener("click", () => go({ v: "home" }));
+    $("qtShare").addEventListener("click", () => sendLink("qt", "솔져팀 경건의 시간"));
 
     // ---------- 타임라인 ----------
     async function showTimeline(refresh) {
