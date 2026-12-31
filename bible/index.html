@@ -157,9 +157,10 @@
   <div id="bpBody"></div>
   <div class="toast" id="toast"></div>
 
-  <script src="plan365.js"></script>
-  <script src="../soldier_a/bible-videos.js"></script>
-  <script src="bible-text.js?v=2"></script>
+  <script src="plan365.js?v=3"></script>
+  <script src="../soldier_a/bible-videos.js?v=3"></script>
+  <script src="bible-text.js?v=3"></script>
+  <script src="../update.js?v=3"></script>
   <script>
     const $ = id => document.getElementById(id);
     const el2 = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
@@ -356,9 +357,9 @@
       const d = load(), cy = thisYear(); if (planOf(d, cy)) return cy;
       const run = years().filter(y => y < cy && planOf(d, y) && planOf(d, y).to >= cy + "-01-01"); return run[0] || cy;
     }
-    // 처음 보여 줄 날: 오늘. 기간 밖이면 시작일이나 마지막 날
+    // 처음 보여 줄 날: 오늘. 시작하기 전이면 처음 읽는 날(1월 1일이 쉬는 날일 수 있어서), 끝났으면 마지막 날
     function bpPick() {
-      if (!BP.plan) { BP.sel = BP.today; } else BP.sel = BP.today < BP.plan.from ? BP.plan.from : BP.today > BP.plan.to ? BP.plan.to : BP.today;
+      if (!BP.plan) { BP.sel = BP.today; } else BP.sel = BP.today < BP.plan.from ? dayAt(BP.plan, 1) || BP.plan.from : BP.today > BP.plan.to ? BP.plan.to : BP.today;
       BP.mon = BP.sel.slice(0, 7);
     }
     function drawPerson() {
@@ -591,7 +592,17 @@
     });
     // 열어 둔 채 날이 바뀌었으면 오늘로 다시 그리기 (목표를 고치는 중이면 그대로)
     document.addEventListener("visibilitychange", () => { if (!document.hidden && BP && !BP.form && BP.today !== today()) openYear(BP.year); });
-    openYear(firstYear());
+    // 새 버전이 올라와 스스로 새로고침했으면 보던 날짜와 펼친 본문, 높이로 되돌리기 (update.js)
+    const back = AppUpdate.resume("bible");
+    if (back) back.open.forEach(id => BibleText.opened.add(id));
+    openYear(back ? back.year : firstYear());
+    if (back && BP.plan && back.sel) { BP.sel = back.sel; BP.mon = back.mon; drawCal(); drawDay(); }
+    if (back) AppUpdate.scrollBack();
+    AppUpdate.start({
+      name: "bible", page: location.href.split("#")[0],
+      busy: () => BP.form && (!!BP.plan || AppUpdate.touched(document.querySelector(".bb-form"))),
+      save: () => ({ year: BP.year, sel: BP.sel, mon: BP.mon, open: [...BibleText.opened] })
+    });
   </script>
 </body>
 </html>

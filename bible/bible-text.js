@@ -1,5 +1,5 @@
 // 성경 본문(개역한글): 날짜 화면의 요약 아래에 그날 읽을 장의 본문을 보여 줘요. bible/index.html과 soldier_a/index.html이 같이 써요.
-// 이 파일을 고치면 두 index.html의 "bible-text.js?v=2" 숫자를 하나 올려 주세요. (휴대폰에 남은 옛 파일 대신 새 파일을 받게)
+// 고친 뒤 웹에 올리기 전에 맨 위 폴더의 sh bump.sh 를 실행해 주세요. (휴대폰에 남은 옛 파일 대신 새 파일을 받게)
 // 처음에는 접혀 있고, 장 이름을 누르면 펼쳐져요. 본문은 krv/책 번호/장 번호.txt 에 장마다 따로 있고, 펼친 장만 받아와요. (본문 설명은 krv/README.txt)
 // 쓰는 법: BibleText.show(붙일 곳, [{ no: 책 번호 1~66, name: "시편 119편", c: 119, from: 1, to: 32 }])   from·to 는 장의 일부만 읽는 날에만
 window.BibleText = (() => {
@@ -54,5 +54,5 @@ window.BibleText = (() => {
     });
   }
   const source = () => mk("div", "bt-src", "본문: 성경전서 개역한글판 (대한성서공회, 1961)");
-  return { show, source };
+  return { show, source, opened };
 })();

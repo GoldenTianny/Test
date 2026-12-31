@@ -536,8 +536,9 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="bible-videos.js"></script>
-  <script src="../bible/bible-text.js?v=2"></script>
+  <script src="bible-videos.js?v=3"></script>
+  <script src="../bible/bible-text.js?v=3"></script>
+  <script src="../update.js?v=3"></script>
   <script>
     // Supabase 프로젝트 주소와 공개 키. 공개 키라도 비밀번호 없이는 아무것도 읽거나 쓸 수 없어요.
     const SUPABASE_URL = "https://rkrzgrdeqyvuwdbhiumz.supabase.co";
@@ -561,7 +562,12 @@
     }
     const md = iso => { if (!iso) return ""; const d = new Date(iso); return (d.getMonth() + 1) + "/" + d.getDate(); };
 
+    let saving = 0;   // 저장하고 있는 일의 수 (저장 중에는 스스로 새로고침하지 않게)
     async function rpc(fn, args) {
+      if (/^(get|list)_/.test(fn)) return call(fn, args);
+      saving++; try { return await call(fn, args); } finally { saving--; }
+    }
+    async function call(fn, args) {
       const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, {
         method: "POST",
         // 새 형식 키(sb_publishable_…)는 apikey 헤더만, 예전 anon 키(eyJ…)는 Authorization 도 함께 보내요.
@@ -584,6 +590,7 @@
     const HERE = new URL(".", location.href).href, PART = { timeline: "prayer", long: "prayer", period: "prayer", form: "prayer", bible: "bible", bibleP: "bible" };
     const partOf = state => PART[state && state.v] || "", linkOf = part => HERE + (part ? part + "/" : "");
     document.head.append(Object.assign(document.createElement("base"), { href: HERE }));   // 주소가 바뀌어도 그림은 이 폴더에서 찾기
+    let back = AppUpdate.resume("soldier"), backDay = back && back.day;   // 스스로 새로고침하기 앞에 보던 화면
     let startAt = { "#prayer": "timeline", "#bible": "bible" }[location.hash] || "home", pageTitle = "솔져팀";
     function go(state, replace) {
       const f = replace ? "replaceState" : "pushState";
@@ -620,7 +627,9 @@
       periods = res.periods || [];
       isAdmin = !!res.admin;
       document.body.classList.toggle("admin", isAdmin);
-      go({ v: startAt }, true); startAt = "home";
+      const b = back; back = null;
+      go(b && b.state || { v: startAt }, true); startAt = "home";
+      if (b) AppUpdate.scrollBack();
     }
     function showLogin(msg) { show("login"); $("err").textContent = msg || ""; }
 
@@ -1083,11 +1092,13 @@
       if (!b || !r || !r.ok) { $("bpBody").innerHTML = '<div class="status">불러오지 못했어요.</div>'; return; }
       BB = b;
       BP = { year, name, plan: r.plan, done: toSet(r.done), today: r.today, form: !r.plan };
-      bpPick(); drawPerson();
+      bpPick();
+      if (backDay && BP.plan && backDay.name === name && backDay.year === year) { BP.sel = backDay.sel; BP.mon = backDay.mon; } backDay = null;
+      drawPerson();
     }
-    // 처음 보여 줄 날: 오늘. 기간 밖이면 시작일이나 마지막 날
+    // 처음 보여 줄 날: 오늘. 시작하기 전이면 처음 읽는 날(1월 1일이 쉬는 날일 수 있어서), 끝났으면 마지막 날
     function bpPick() {
-      if (!BP.plan) { BP.sel = BP.today; } else BP.sel = BP.today < BP.plan.from ? BP.plan.from : BP.today > BP.plan.to ? BP.plan.to : BP.today;
+      if (!BP.plan) { BP.sel = BP.today; } else BP.sel = BP.today < BP.plan.from ? dayAt(BP.plan, 1) || BP.plan.from : BP.today > BP.plan.to ? BP.plan.to : BP.today;
       BP.mon = BP.sel.slice(0, 7);
     }
     function drawPerson() {
@@ -1866,7 +1877,19 @@
     $("pvPrint").addEventListener("click", () => { $("doc").blur(); pvDownload(); });
     document.querySelector(".pv-bar").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) buildDoc(b.dataset.t); });
 
+    // 새 버전이 올라와 스스로 새로고침했으면 보던 화면으로 되돌리기 (update.js)
+    if (back) back.open.forEach(id => BibleText.opened.add(id));
     if (pw) enter(); else showLogin("");
+    AppUpdate.start({
+      name: "soldier", page: HERE,
+      busy: () => saving > 0 || XM.edit || !$("pv").classList.contains("hide") || !$("periodForm").classList.contains("hide") || !!document.querySelector(".lb.open")
+        || (!$("bibleP").classList.contains("hide") && !!BP && BP.form && (!!BP.plan || AppUpdate.touched(document.querySelector(".bb-form")))),
+      save: () => {
+        const state = $("login").classList.contains("hide") ? history.state : null;
+        try { history.replaceState(history.state, "", HERE); } catch (e) {}   // 넘겨 주는 페이지를 거치지 않고 이 화면을 바로 다시 받게
+        return { state, day: BP && { name: BP.name, year: BP.year, sel: BP.sel, mon: BP.mon }, open: [...BibleText.opened] };
+      }
+    });
   </script>
 </body>
 </html>
