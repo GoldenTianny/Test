@@ -536,9 +536,9 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="bible-videos.js?v=3"></script>
-  <script src="../bible/bible-text.js?v=3"></script>
-  <script src="../update.js?v=3"></script>
+  <script src="bible-videos.js?v=4"></script>
+  <script src="../bible/bible-text.js?v=4"></script>
+  <script src="../update.js?v=4"></script>
   <script>
     // Supabase 프로젝트 주소와 공개 키. 공개 키라도 비밀번호 없이는 아무것도 읽거나 쓸 수 없어요.
     const SUPABASE_URL = "https://rkrzgrdeqyvuwdbhiumz.supabase.co";
@@ -1259,7 +1259,7 @@
         g.append(b);
       }
       const key = el2("div", "bb-key");
-      key.innerHTML = '<span><i style="background:#2b5a8c"></i>다 읽음</span><span><i style="background:#d3e2f1"></i>일부 읽음</span><span><i style="background:#fdf4ed;border-color:#d9935f"></i>못 읽은 날</span><span>날짜를 누르면 요약과 본문이 보여요</span>';
+      key.innerHTML = '<span><i style="background:#2b5a8c"></i>다 읽음</span><span><i style="background:#d3e2f1"></i>일부 읽음</span><span><i style="background:#fdf4ed;border-color:#d9935f"></i>못 읽은 날</span><span>날짜를 누르면 요약이, 장 이름을 누르면 본문이 보여요</span>';
       cal.append(top, g, key);
     }
     async function drawDay() {
