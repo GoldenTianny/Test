@@ -213,6 +213,20 @@
     .bb-row .top i, .bb-tag { font-style: normal; font-size: 12px; margin-left: auto; white-space: nowrap; color: #2b5a8c; font-weight: 700; }
     .bb-row .top i.late, .bb-tag.late { color: #b3541e; }
     .bb-row .top i.none { color: #999; font-weight: 400; }
+    .bb-row .top em { font-style: normal; font-size: 16px; flex: none; line-height: 1; }
+    .bb-week { display: flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 12px; color: #777; }
+    .bb-week > span { flex: none; margin-right: 4px; }
+    .bb-week div { flex: 1; max-width: 40px; text-align: center; padding: 3px 0 4px; border-radius: 6px; border: 1px solid transparent; }
+    .bb-week div.now { border-color: #9bb4cc; background: #f4f8fc; }
+    .bb-week small { display: block; font-size: 11px; color: #888; line-height: 1.3; }
+    .bb-week .now small { color: #1f4468; font-weight: 700; }
+    .bb-wk { display: flex; align-items: center; justify-content: center; height: 18px; font-size: 15px; font-style: normal; color: #aaa; }
+    .bb-wk.part::before, .bb-wk.miss::before, .bb-wk.wait::before { content: ""; box-sizing: border-box; width: 13px; height: 13px; border-radius: 50%; border: 2px solid #d9935f; }
+    .bb-wk.part::before { border-color: #4f9a5b; background: linear-gradient(90deg, #4f9a5b 50%, transparent 50%); }
+    .bb-wk.wait::before { border-color: #bbb; }
+    .bb-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; color: #777; padding: 8px 2px 2px; }
+    .bb-legend span { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .bb-legend .bb-wk { display: inline-flex; font-size: 13px; }
     .bb-bar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-top: 8px; }
     .bb-bar i { display: block; height: 100%; background: #2b5a8c; width: 0; }
     .bb-goal { margin-top: 14px; padding: 14px; border: 1px solid #2b5a8c; border-radius: 8px; }
@@ -501,6 +515,7 @@
     <button class="bb-me hide" id="bbMe"></button>
     <div class="tabs" id="bbTabs"><button data-team="A">A팀</button><button data-team="B">B팀</button></div>
     <div class="bb-note" id="bbNote"></div>
+    <div class="bb-legend hide" id="bbLegend"><span><i class="bb-wk">🍀</i>다 읽음</span><span><i class="bb-wk part"></i>일부 읽음</span><span><i class="bb-wk miss"></i>못 읽음</span><span><i class="bb-wk">–</i>분량 없음</span></div>
     <div id="bbList"><div class="status">불러오는 중…</div></div>
     <div class="bb-admin hide" id="bbAdmin"><b>관리자 · 요약 넣기</b><div id="bbFilled"></div>
       통독 엑셀 파일(.xlsx)을 고르면 「상세 요약」 칸의 내용을 회차별로 넣어요. 다시 올리면 새 내용으로 바뀌고, 빈 칸은 원래 내용을 지우지 않아요.
@@ -599,9 +614,9 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="bible-videos.js?v=7"></script>
-  <script src="../bible/bible-text.js?v=7"></script>
-  <script src="../update.js?v=7"></script>
+  <script src="bible-videos.js?v=8"></script>
+  <script src="../bible/bible-text.js?v=8"></script>
+  <script src="../update.js?v=8"></script>
   <script>
     // Supabase 프로젝트 주소와 공개 키. 공개 키라도 비밀번호 없이는 아무것도 읽거나 쓸 수 없어요.
     const SUPABASE_URL = "https://rkrzgrdeqyvuwdbhiumz.supabase.co";
@@ -1052,6 +1067,13 @@
       const sum = k => parts.reduce((a, x) => a + x[k], 0);
       return { n: sum("n"), late: sum("late"), T: sum("T"), parts };
     }
+    // 그날 분량을 읽었는지: full(다 읽음) / part(일부) / miss(지났는데 못 읽음) / wait(오늘인데 아직) / off(시작 전이거나 쉬는 날)
+    // 언제 눌렀는지가 아니라 그날 분량 기준이라, 밀린 분량을 나중에 읽으면 그날도 다 읽음이 돼요 (달력 색과 같은 뜻)
+    function dayMark(plan, done, iso, today) {
+      const q = bbPortion(plan, iso), n = q.filter(x => done.has(x)).length;
+      return !q.length ? "off" : n === q.length ? "full" : n ? "part" : iso < today ? "miss" : "wait";
+    }
+    const weekOf = (plan, done, today) => [6, 5, 4, 3, 2, 1, 0].map(i => dIso(dNum(today) - i)).map(iso => ({ iso, m: dayMark(plan, done, iso, today) }));
     const toSet = ranges => { const s = new Set(); ranges.forEach(([a, b]) => { for (let i = a; i <= b; i++) s.add(i); }); return s; };
     const chOf = s => BB_CH[(s - BB_BASE - 1) % BB_ALL];
     const seqNo = s => (s - 1) % BB_N + 1;
@@ -1105,10 +1127,10 @@
     }
     async function showBible(year) {
       show("bible"); const sq = ++bbSeq;
-      $("bbList").innerHTML = '<div class="status">불러오는 중…</div>'; $("bbMe").classList.add("hide"); $("bbNote").textContent = "";
+      $("bbList").innerHTML = '<div class="status">불러오는 중…</div>'; $("bbMe").classList.add("hide"); $("bbLegend").classList.add("hide"); $("bbNote").textContent = "";
       const r = await bbLoad(year); if (sq !== bbSeq) return;
       if (!r) { $("bbList").innerHTML = '<div class="status">불러오지 못했어요.</div>'; return; }
-      BB = r; BB.people.forEach(p => { if (p.plan) p.st = bbCount(p.plan, toSet(p.done), BB.today); }); drawBible();
+      BB = r; BB.people.forEach(p => { if (!p.plan) return; const done = toSet(p.done); p.st = bbCount(p.plan, done, BB.today); p.week = weekOf(p.plan, done, BB.today); }); drawBible();
     }
     function bbState(p) {
       if (!p.plan) return ["목표 없음", "none"];
@@ -1116,6 +1138,21 @@
       if (BB.today < p.plan.from) return [dDot(p.plan.from).slice(5) + " 시작", "none"];
       return p.st.late > 0 ? [p.st.late + unit(p.plan) + " 밀림", "late"] : ["계획대로", ""];
     }
+    const readToday = p => !!p.week && p.week[6].m === "full";
+    // 최근 7일(오늘까지) 줄
+    function weekRow(p) {
+      const d = el2("div", "bb-week"), T = { full: "다 읽음", part: "일부 읽음", miss: "못 읽음", wait: "아직 안 읽음", off: "분량 없음" }; d.innerHTML = "<span>최근 7일</span>";
+      p.week.forEach(({ iso, m }) => {
+        const c = el2("div", iso === BB.today ? "now" : ""), k = el2("i", "bb-wk " + m); c.innerHTML = "<small></small>";
+        c.firstChild.textContent = iso === BB.today ? "오늘" : DOW[new Date(iso + "T00:00:00Z").getUTCDay()]; k.textContent = m === "full" ? "🍀" : m === "off" ? "–" : "";
+        k.setAttribute("role", "img"); k.setAttribute("aria-label", dText(iso) + " " + T[m]); c.append(k); d.append(c);
+      });
+      return d;
+    }
+    // 자정이 지난 뒤 다시 열면 오늘을 새로 불러오기 (한국 시간)
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && pw && BB && !$("bible").classList.contains("hide") && new Date(Date.now() + 324e5).toISOString().slice(0, 10) !== BB.today) showBible(BB.year);
+    });
     const openPerson = p => go({ v: "bibleP", year: p.plan ? p.plan.year : BB.year, name: p.name });
     function drawBible() {
       const ys = $("bbYears"); ys.innerHTML = ""; ys.classList.toggle("hide", BB.years.length < 2);
@@ -1126,7 +1163,7 @@
       if (me) {
         box.innerHTML = "<span></span><small></small>";
         const seqs = me.plan ? bbPortion(me.plan, BB.today) : [];
-        box.firstChild.textContent = !me.plan ? me.name + " 님, 통독 목표를 정해 주세요" : seqs.length ? "오늘 " + refText(seqs)
+        box.firstChild.textContent = !me.plan ? me.name + " 님, 통독 목표를 정해 주세요" : seqs.length ? (readToday(me) ? "🍀 오늘 분량 완독! " : "오늘 ") + refText(seqs)
           : BB.today < me.plan.from ? dText(dayAt(me.plan, 1)) + "부터 시작해요" : BB.today <= me.plan.to && isRest(me.plan.rest, BB.today) ? (holOf(me.plan.rest, BB.today) ? "오늘은 공휴일이라 쉬어요" : "오늘은 듣는 요일이 아니에요") : "오늘은 읽을 분량이 없어요";
         box.lastChild.textContent = me.name + (me.plan ? " · " + planName(me.plan) + " 목표 · " + bbState(me)[0] : "") + " · 눌러서 열기";
         box.onclick = () => openPerson(me);
@@ -1138,15 +1175,18 @@
         const b = el2("button", "bb-row"), [txt, cls] = bbState(p);
         b.innerHTML = '<div class="top"><b></b><span></span><i></i></div>';
         b.querySelector("b").textContent = p.name;
+        if (readToday(p)) { const c = el2("em"); c.textContent = "🍀"; c.setAttribute("role", "img"); c.setAttribute("aria-label", "오늘 분량 완독"); b.querySelector("b").after(c); }
         b.querySelector("i").textContent = txt; b.querySelector("i").className = cls;
         if (p.plan) {
           const v = pct(p.st.n, p.st.T);
           b.querySelector("span").textContent = planName(p.plan) + " · " + v + "%";
           const bar = el2("div", "bb-bar"); bar.innerHTML = "<i></i>"; bar.firstChild.style.width = v + "%"; b.append(bar);
+          if (p.week.some(x => x.m !== "off")) b.append(weekRow(p));
         }
         b.addEventListener("click", () => openPerson(p));
         list.append(b);
       });
+      $("bbLegend").classList.toggle("hide", !list.querySelector(".bb-week"));
       if (!list.children.length) list.innerHTML = '<div class="status">아직 사람이 없어요.</div>';
       $("bbAdmin").classList.toggle("hide", !isAdmin);
       $("bbFilled").textContent = "지금 365회차 가운데 " + BB.filled + "회차에 요약이 있어요.";
@@ -1332,7 +1372,7 @@
     }
     async function drawDay() {
       const P = BP, iso = P.sel, box = $("bpDay"), seqs = bbPortion(P.plan, iso); box.innerHTML = "";
-      const h = el2("div", "bb-dh"); h.innerHTML = "<span></span>"; h.firstChild.textContent = dText(iso) + (iso === P.today ? " · 오늘" : ""); box.append(h);
+      const h = el2("div", "bb-dh"); h.innerHTML = "<span></span>"; h.firstChild.textContent = dText(iso) + (iso === P.today ? " · 오늘" + (seqs.length && seqs.every(x => P.done.has(x)) ? " 🍀 완독" : "") : ""); box.append(h);
       if (!seqs.length) { const e = el2("div", "status"); e.textContent = holOf(P.plan.rest, iso) ? "공휴일이라 쉬어요. (" + BB_HOL[iso] + ")" : isRest(P.plan.rest, iso) ? "듣는 요일이 아니에요." : "이날은 읽을 분량이 없어요."; box.append(e); return; }
       const share = el2("button"); share.textContent = "카톡 공유"; share.disabled = true; h.append(share);
       if (seqs.length > 1) {
