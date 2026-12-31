@@ -182,6 +182,18 @@
     .sheet-row small { font-size: 12px; color: inherit; opacity: .7; }
     .sheet-cancel { width: 100%; margin-top: 4px; }
 
+    /* 첫 화면: 암송 / 성경통독 */
+    .start { flex: 1; flex-direction: column; padding: 24px 20px 40px; }
+    .start-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 560px; }
+    .start-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      aspect-ratio: 1 / 1; border: 2px solid #333; border-radius: 12px; background: #fff; color: #222;
+      font-family: inherit; font-size: 20px; font-weight: 700; text-decoration: none; cursor: pointer;
+    }
+    .start-btn span { font-size: 34px; line-height: 1; }
+    .start-btn.bible { border-color: #2b5a8c; color: #2b5a8c; }
+    .start-btn:active { background: #eee; }
+
     /* 시작 메뉴 */
     .menu {
       flex: 1;
@@ -653,9 +665,20 @@
 </head>
 <body>
 
-  <div class="menu" id="menu">
+  <!-- 첫 화면. 성경통독은 bible/ 폴더의 따로 있는 페이지예요 -->
+  <div class="start" id="start" style="display:none">
+    <div class="menu-title">성경 암송 · 통독</div>
+    <div class="menu-subtitle">무엇을 할까요?</div>
+    <div class="start-btns">
+      <button class="start-btn" id="goMemory"><span>📇</span>암송</button>
+      <a class="start-btn bible" id="goBible" href="bible/"><span>📖</span>성경통독</a>
+    </div>
+  </div>
+
+  <div class="menu" id="menu" style="display:none">
     <div class="menu-head">
       <div>
+        <button class="home" id="menuHome">‹ 홈</button>
         <div class="menu-title">SCRIPTURE MEMORY</div>
         <div class="menu-subtitle">암송할 묶음을 고르세요</div>
       </div>
@@ -891,15 +914,16 @@
     SETS.forEach((set, si) => set.verses.forEach((v, vi) => { v.id = si + ":" + vi; }));
 
     // ---------- 화면 전환 ----------
-    const SCREENS = ["menu", "install", "game", "exam", "wallet", "picker", "app"];
+    const SCREENS = ["start", "menu", "install", "game", "exam", "wallet", "picker", "app"];
     function show(id) {
       track("screen_view", { screen_name: id });
       SCREENS.forEach(k => {
         const el = $(k);
-        if (k === "menu" || k === "app") el.style.display = (k === id) ? "flex" : "none";
+        if (k === "start" || k === "menu" || k === "app") el.style.display = (k === id) ? "flex" : "none";
         else el.classList.toggle("open", k === id);
       });
     }
+    function showStart() { document.querySelectorAll(".ver-modal").forEach(m => m.remove()); show("start"); }
     function showMenu() { updateWalletSummary(); if (menuHintOpen) renderMenuHint(); show("menu"); }
 
     // ---------- 뒤로가기 (휴대폰 뒤로가기 버튼/제스처와 ‹ 버튼) ----------
@@ -912,8 +936,9 @@
     function applyNav(state) {
       applyingHistory = true;
       try {
-        if (!state || state.screen === "menu") {
-          if (state && state.hint !== undefined) {
+        if (!state || state.screen === "start") showStart();
+        else if (state.screen === "menu") {
+          if (state.hint !== undefined) {
             menuHintOpen = state.hint; menuHintBook = state.book || null;
             $("menuHintPanel").classList.toggle("open", menuHintOpen);
             $("menuHintBtn").classList.toggle("on", menuHintOpen);
@@ -2530,7 +2555,6 @@
       document.body.appendChild(m);
     }
     updateVersionUI();
-    firstVersionAsk();
 
     // 카카오톡 공유
     function shareMsg(text) {
@@ -2569,8 +2593,12 @@
     }
     $("kakaoShare").addEventListener("click", share);
 
-    try { history.replaceState({ screen: "menu" }, ""); } catch (e) {}
-    showMenu();
+    // 첫 화면 ↔ 암송 목록. 번역본은 처음 암송에 들어갈 때 물어봐요
+    $("goMemory").addEventListener("click", () => { const s = { screen: "menu" }; pushNav(s); applyNav(s); $("openGame").style.display = ""; firstVersionAsk(); });
+    $("menuHome").addEventListener("click", () => { pushNav({ screen: "start" }); showStart(); });
+
+    try { history.replaceState({ screen: "start" }, ""); } catch (e) {}
+    showStart();
   </script>
 </body>
 </html>
