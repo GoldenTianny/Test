@@ -177,6 +177,26 @@
     .tl-meta { font-size: 12px; color: #999; margin-top: 8px; }
     .empty { color: #999; font-size: 14px; text-align: center; padding: 40px 0; }
 
+    /* 사람별 장기(1년) 기도제목 */
+    .lt-open { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 16px; padding: 14px; text-align: left;
+      font-size: 16px; border: 1px solid #3a7d4f; background: #f1f7f1; color: #2c6540; border-radius: 8px; }
+    .lt-open small { display: block; font-size: 12px; font-weight: 400; color: #666; margin-top: 3px; }
+    .lt-note { font-size: 13px; color: #666; padding: 14px 2px 0; }
+    .lt-p { border-bottom: 1px solid #ddd; }
+    .lt-name { display: flex; align-items: center; gap: 8px; width: 100%; padding: 15px 4px; border: none; border-radius: 0; background: none; text-align: left; font-size: 16px; }
+    .lt-name i { font-style: normal; font-size: 12px; font-weight: 400; color: #999; margin-left: auto; }
+    .lt-name i.has { color: #fff; background: #3a7d4f; font-weight: 700; padding: 2px 9px; border-radius: 10px; }
+    .lt-name::after { content: "▾"; color: #888; font-size: 14px; }
+    .lt-p.open .lt-name::after { content: "▴"; }
+    .lt-body { padding: 2px 4px 18px; }
+    .lt-line { font-size: 15px; line-height: 1.65; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; padding: 3px 0; }
+    .lt-line.num { display: flex; gap: 8px; padding: 8px 0; border-top: 1px dashed #e2e2e2; }
+    .lt-line.num:first-child { border-top: none; }
+    .lt-line.num b { flex: none; min-width: 22px; text-align: right; color: #3a7d4f; }
+    .lt-line.sub { padding-left: 30px; color: #555; }
+    .lt-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: #999; }
+    .lt-body textarea { min-height: 45vh; line-height: 1.7; font-size: 15px; resize: vertical; }
+
     /* 기간 상세 */
     .period-label { font-size: 13px; font-weight: 700; color: #555; padding-top: 14px; }
     .readonly { font-size: 12px; color: #888; margin-top: 4px; }
@@ -201,18 +221,7 @@
     .p-head button.del { border-color: #d33; color: #d33; }
     .p-text { white-space: pre-wrap; font-size: 15px; line-height: 1.75; padding: 10px 4px; }
     .p-text:empty::before { content: "아직 입력된 기도제목이 없어요."; color: #aaa; }
-    /* 사람별 장기(1년) 기도제목 */
-    .long { margin: 10px 0 4px; padding: 10px 12px; background: #f1f7f1; border-left: 4px solid #3a7d4f; border-radius: 0 8px 8px 0; }
-    .l-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .l-head b { font-size: 13px; color: #2c6540; }
-    .l-head small { color: #777; font-size: 11px; font-weight: 400; margin-left: 6px; }
-    .l-head button { font-size: 12px; padding: 4px 10px; white-space: nowrap; }
-    .l-text { white-space: pre-wrap; font-size: 15px; line-height: 1.75; margin-top: 4px; }
-    .l-text:empty::before { content: "아직 장기 기도제목이 없어요."; color: #999; font-size: 14px; }
-    .s-label { font-size: 13px; font-weight: 700; color: #555; padding: 10px 4px 0; }
-    .s-label + .p-text { padding-top: 2px; }
     .person textarea { min-height: 70vh; line-height: 1.7; margin-top: 8px; font-size: 15px; resize: vertical; }
-    .person .long textarea { min-height: 150px; }
     .edit-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
     .chip { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
     .chip.ok { background: #2a7; color: #fff; }
@@ -268,7 +277,6 @@
     .doc .d-verse { margin: 0 0 1.4em; }
     .doc .d-sec { margin: 0 0 1.4em; }
     .doc h2 { font-size: 13pt; margin: 0 0 3px; break-after: avoid-page; }
-    .doc .d-term { font-weight: 700; margin-top: .3em; break-after: avoid-page; }
     .doc .d-num { }
     .doc .d-sub { }
     .doc .d-line { }
@@ -324,7 +332,19 @@
       <h1>기도제목 <span class="admin-badge">관리자</span></h1>
       <div class="btns"><button id="newPeriodBtn">+ 새 기간</button><button id="tlHome">홈</button></div>
     </header>
+    <button class="lt-open hide" id="ltOpen"><span><span id="ltOpenT"></span><small>한 해 동안 품고 기도할 제목 · 사람별</small></span><span>›</span></button>
     <div class="tl" id="tl"><div class="status">불러오는 중…</div></div>
+  </section>
+
+  <!-- 사람별 장기(1년) 기도제목 -->
+  <section class="hide" id="longterm">
+    <header>
+      <h1 id="ltTitle">장기 기도제목</h1>
+      <div class="btns"><button id="ltBack">목록</button></div>
+    </header>
+    <div class="tabs" id="ltTabs"><button data-team="A">A팀</button><button data-team="B">B팀</button></div>
+    <div class="lt-note">이름을 누르면 펼쳐져요.</div>
+    <div id="ltList"></div>
   </section>
 
   <!-- 새 기간 / 기간 정보 수정 -->
@@ -419,7 +439,7 @@
     }
 
     // ---------- 화면 전환 (휴대폰 뒤로가기도 동작) ----------
-    const SECTIONS = ["login", "home", "xmas", "timeline", "periodForm", "main"];
+    const SECTIONS = ["login", "home", "xmas", "timeline", "longterm", "periodForm", "main"];
     function show(id) { SECTIONS.forEach(k => $(k).classList.toggle("hide", k !== id)); window.scrollTo(0, 0); }
     function go(state, replace) {
       try { history[replace ? "replaceState" : "pushState"](state, ""); } catch (e) {}
@@ -429,6 +449,7 @@
       if (!state || state.v === "home") return show("home");
       if (state.v === "timeline") return showTimeline(true);
       if (state.v === "xmas") return showXmas();
+      if (state.v === "long") return showLong(state.id);
       if (state.v === "period") return openPeriod(state.id);
       if (state.v === "form") return showForm(state.id);
     }
@@ -726,6 +747,8 @@
       if (refresh) { try { const res = await rpc("list_periods"); if (res.ok) periods = res.periods || []; } catch (e) {} }
       const tl = $("tl");
       tl.innerHTML = "";
+      $("ltOpen").classList.toggle("hide", !periods.length);
+      if (periods.length) $("ltOpenT").textContent = "🌳 " + yearOf(periods[0]) + "년 장기 기도제목";
       if (!periods.length) { tl.innerHTML = '<div class="empty">아직 기간이 없어요. 「+ 새 기간」으로 만들어 주세요.</div>'; return; }
       periods.forEach((p, i) => {
         const it = document.createElement("div");
@@ -740,16 +763,87 @@
       });
     }
 
+    // ---------- 사람별 장기(1년) 기도제목 ----------
+    // 해마다 한 사람에 한 칸. 이름 목록은 그해 기간(2개월)의 사람들을 그대로 써요.
+    const yearOf = p => String(p.starts_on || "").slice(0, 4);
+    let LT = null;
+    async function showLong(id) {
+      show("longterm");
+      LT = null;
+      $("ltTitle").textContent = "장기 기도제목"; $("ltList").innerHTML = '<div class="status">불러오는 중…</div>';
+      const [per, lon] = await Promise.all([rpc("get_period", { pid: id }).catch(() => null), rpc("get_longterm", { pid: id }).catch(() => null)]);
+      if (!per || !per.ok || !lon || !lon.ok) { $("ltList").innerHTML = '<div class="status">불러오지 못했어요.</div>'; return; }
+      LT = { pid: id, year: lon.year, editable: lon.editable, items: lon.items, people: per.people.filter(p => !isGroup(p)) };
+      $("ltTitle").textContent = "🌳 " + LT.year + "년 장기 기도제목";
+      drawLong();
+    }
+    const ltNum = /^(\(?\d+[.)])\s*(.*)$/;
+    const ltLines = t => String(t || "").split("\n").map(l => l.trim()).filter(Boolean);
+    function ltCount(t) { const ls = ltLines(t), n = ls.filter(l => ltNum.test(l)).length; return n || ls.filter(l => !/^[-(]/.test(l)).length || ls.length; }
+    const ltItem = name => Object.hasOwn(LT.items, name) ? LT.items[name] : { text: "", updated: "", ver: "" };
+    function drawLong() {
+      [...$("ltTabs").children].forEach(b => b.classList.toggle("on", b.dataset.team === tab));
+      const list = $("ltList"); list.innerHTML = "";
+      LT.people.filter(p => p.team === tab).forEach(p => list.appendChild(ltPerson(p.name)));
+      if (!list.children.length) list.innerHTML = '<div class="status">아직 사람이 없어요.</div>';
+    }
+    function ltPerson(name) {
+      const L = LT, el = document.createElement("div"); el.className = "lt-p";
+      el.innerHTML = '<button class="lt-name"><span></span><i></i></button><div class="lt-body hide"></div>';
+      const body = el.querySelector(".lt-body"), badge = el.querySelector("i");
+      el.querySelector("span").textContent = name;
+      const paint = () => {
+        const it = ltItem(name), n = ltCount(it.text);
+        badge.textContent = n ? n + "개" : "아직 없음"; badge.className = n ? "has" : "";
+        body.innerHTML = "";
+        ltLines(it.text).forEach(l => {
+          const d = document.createElement("div"), m = l.match(ltNum); d.className = "lt-line";
+          if (m) { d.classList.add("num"); d.innerHTML = "<b></b><span></span>"; d.children[0].textContent = m[1]; d.children[1].textContent = m[2]; }
+          else { if (/^-/.test(l)) d.classList.add("sub"); d.textContent = l; }
+          body.appendChild(d);
+        });
+        const foot = document.createElement("div"); foot.className = "lt-foot"; foot.innerHTML = "<span></span>";
+        foot.firstChild.textContent = it.updated ? md(it.updated) + " 수정" : "아직 적은 내용이 없어요.";
+        if (L.editable) { const b = document.createElement("button"); b.textContent = n ? "수정" : "적기"; b.addEventListener("click", write); foot.appendChild(b); }
+        body.appendChild(foot);
+      };
+      const write = () => {
+        const it = ltItem(name), ta = document.createElement("textarea"), acts = document.createElement("div");
+        ta.value = it.text; ta.placeholder = "1. 첫 번째 기도제목\n2. 두 번째 기도제목\n\n한 줄에 하나씩, 번호를 붙여 적으면 보기 좋아요";
+        acts.className = "edit-actions"; acts.innerHTML = '<button>취소</button><button class="primary">저장</button>';
+        const [cancel, save] = acts.children;
+        body.innerHTML = ""; body.append(ta, acts);
+        const grow = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 4 + "px"; };
+        grow(); ta.addEventListener("input", grow); ta.focus({ preventScroll: true });
+        cancel.addEventListener("click", paint);
+        save.addEventListener("click", async () => {
+          save.disabled = true; save.textContent = "저장 중…";
+          const text = ta.value.trim();
+          let res = null;
+          try { res = await rpc("save_longterm", { pid: L.pid, p_name: name, p_text: text, p_ver: it.ver }); } catch (e) {}
+          if (res && res.ok) { L.items[name] = { text, updated: res.updated, ver: res.ver }; if (LT === L) paint(); toast("저장했어요"); return; }
+          save.disabled = false; save.textContent = "저장";
+          toast(res && res.error === "conflict" ? "그사이 다른 분이 고쳤어요. 적은 글을 복사해 두고 새로고침해 주세요."
+              : res && res.error === "locked" ? "지난 해는 수정할 수 없어요." : "저장하지 못했어요. 다시 시도해 주세요.");
+        });
+      };
+      el.querySelector(".lt-name").addEventListener("click", () => {
+        if (body.querySelector("textarea")) { toast("고치는 내용을 먼저 저장하거나 취소해 주세요"); return; }
+        el.classList.toggle("open", !body.classList.toggle("hide"));
+      });
+      paint();
+      return el;
+    }
+
     // ---------- 기간 상세 ----------
     async function openPeriod(id) {
       show("main");
       $("list").innerHTML = '<div class="status">불러오는 중…</div>';
       $("jump").innerHTML = ""; $("title").textContent = ""; $("verse").textContent = ""; $("periodLabel").textContent = "";
-      let res = null, long = null;
-      [res, long] = await Promise.all([rpc("get_period", { pid: id }).catch(() => null), rpc("get_longterm", { pid: id }).catch(() => null)]);
+      let res = null;
+      try { res = await rpc("get_period", { pid: id }); } catch (e) {}
       if (!res || !res.ok) { $("list").innerHTML = '<div class="status">불러오지 못했어요.</div>'; return; }
       current = res;
-      current.long = long && long.ok ? long : null;   // 장기 기도제목을 못 받아도 2개월 기도제목은 그대로 보여요
       const editable = res.editable !== false;
       $("editPeriod").classList.toggle("hide", !editable);
       $("readonlyNote").classList.toggle("hide", editable);
@@ -801,7 +895,6 @@
           box.querySelector("b").textContent = p.name;
           box.querySelector(".p-text").textContent = p.text;
           headHtml(box, p);
-          longBox(box, p);
           const acts = box.querySelector(".acts");
           if (editable) {
             const e = document.createElement("button"); e.textContent = "수정";
@@ -843,61 +936,8 @@
       if (onlyWait && on) setTimeout(render, 500);
     }
 
-    // ---------- 사람별 장기(1년) 기도제목: 같은 해의 모든 기간에서 같은 내용이 보여요 ----------
-    const shortLabel = () => (current.label || "").replace(/^\d+년\s*/, "") + " 기도제목";
-    const longOf = p => (!isGroup(p) && current.long && Object.hasOwn(current.long.items, p.name)) ? current.long.items[p.name] : null;
-    function longBox(box, p) {
-      const L = current.long;
-      if (!L || isGroup(p)) return;
-      if (!L.editable && !(longOf(p) || {}).text) return;   // 지난 해에 적은 게 없으면 빈칸을 보여주지 않음
-      const el = document.createElement("div"); el.className = "long";
-      el.innerHTML = '<div class="l-head"><b></b></div><div class="l-text"></div>';
-      const view = el.querySelector(".l-text");
-      const paint = () => {
-        const it = longOf(p);
-        el.querySelector("b").innerHTML = "🌳 " + L.year + "년 장기 기도제목<small>" + (it ? md(it.updated) + " 수정" : "") + "</small>";
-        view.textContent = it ? it.text : "";
-      };
-      paint();
-      if (L.editable) {
-        const b = document.createElement("button"); b.textContent = "수정";
-        b.addEventListener("click", () => {
-          if (box.querySelector("textarea")) { toast("지금 고치는 내용을 먼저 저장해 주세요"); return; }
-          const it = longOf(p), ver = it ? it.ver : "";
-          const ta = document.createElement("textarea"); ta.value = it ? it.text : "";
-          ta.placeholder = L.year + "년 한 해 동안 기도할 제목을 적어 주세요";
-          const acts = document.createElement("div"); acts.className = "edit-actions";
-          acts.innerHTML = '<button>취소</button><button class="primary">저장</button>';
-          const [cancel, save] = acts.children;
-          view.classList.add("hide"); b.classList.add("hide"); el.append(ta, acts);
-          const grow = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 4 + "px"; };
-          grow(); ta.addEventListener("input", grow); ta.focus();
-          const close = () => { ta.remove(); acts.remove(); view.classList.remove("hide"); b.classList.remove("hide"); };
-          cancel.addEventListener("click", close);
-          save.addEventListener("click", async () => {
-            save.disabled = true; save.textContent = "저장 중…";
-            const text = ta.value.trim();
-            let res = null;
-            try { res = await rpc("save_longterm", { pid: current.id, p_name: p.name, p_text: text, p_ver: ver }); } catch (e) {}
-            if (res && res.ok) {
-              L.items[p.name] = { text, updated: res.updated, ver: res.ver };
-              close(); paint(); toast("장기 기도제목을 저장했어요");
-              return;
-            }
-            save.disabled = false; save.textContent = "저장";
-            toast(res && res.error === "conflict" ? "그사이 다른 분이 고쳤어요. 적은 글을 복사해 두고 새로고침해 주세요."
-                : res && res.error === "locked" ? "지난 해는 수정할 수 없어요." : "저장하지 못했어요. 다시 시도해 주세요.");
-          });
-        });
-        el.querySelector(".l-head").appendChild(b);
-      }
-      const text = box.querySelector(".p-text"), label = document.createElement("div");
-      label.className = "s-label"; label.textContent = "🌱 " + shortLabel();
-      text.before(el, label);
-    }
-
     function edit(box, p) {
-      if (box.querySelector("textarea")) { toast("지금 고치는 내용을 먼저 저장해 주세요"); return; }
+      if (box.querySelector("textarea")) return;
       const text = box.querySelector(".p-text");
       text.classList.add("hide");
       const ta = document.createElement("textarea");
@@ -1003,6 +1043,13 @@
     $("goPrayers").addEventListener("click", () => go({ v: "timeline" }));
     $("goXmas").addEventListener("click", () => go({ v: "xmas" }));
     $("xmasHome").addEventListener("click", () => go({ v: "home" }));
+    $("ltOpen").addEventListener("click", () => go({ v: "long", id: periods[0].id }));
+    $("ltBack").addEventListener("click", () => go({ v: "timeline" }));
+    $("ltTabs").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b || !LT) return;
+      if ($("ltList").querySelector("textarea")) { toast("고치는 내용을 먼저 저장하거나 취소해 주세요"); return; }
+      tab = b.dataset.team; store.set(TAB_KEY, tab); drawLong();
+    });
     $("tlHome").addEventListener("click", () => go({ v: "home" }));
     $("newPeriodBtn").addEventListener("click", () => go({ v: "form" }));
     $("editPeriod").addEventListener("click", () => go({ v: "form", id: current && current.id }));
@@ -1038,12 +1085,9 @@
       ppl.forEach(p => {
         // 첫 줄이 "(말씀)" 이면 이름 옆으로 올려요 (원래 문서 모양처럼)
         let text = p.text || "", ref = "";
-        const long = (longOf(p) || {}).text || "";
         const m = text.match(/^\(([^)\n]+)\)\s*\n?/);
         if (m) { ref = "(" + m[1] + ")"; text = text.slice(m[0].length); }
-        h += '<section class="d-sec"><h2>' + esc(p.name) + (ref ? '<span class="d-ref">' + esc(ref) + '</span>' : '') + '</h2>'
-          + (long ? '<div class="d-term">[' + current.long.year + '년 장기 기도제목]</div>' + bodyHtml(long) + '<div class="d-term">[' + esc(shortLabel()) + ']</div>' : '')
-          + bodyHtml(text) + '</section>';
+        h += '<section class="d-sec"><h2>' + esc(p.name) + (ref ? '<span class="d-ref">' + esc(ref) + '</span>' : '') + '</h2>' + bodyHtml(text) + '</section>';
       });
       $("doc").innerHTML = pvEdits[pvKey(t)] || h;
       pvTeam = t;
