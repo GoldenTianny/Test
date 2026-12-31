@@ -201,7 +201,18 @@
     .p-head button.del { border-color: #d33; color: #d33; }
     .p-text { white-space: pre-wrap; font-size: 15px; line-height: 1.75; padding: 10px 4px; }
     .p-text:empty::before { content: "아직 입력된 기도제목이 없어요."; color: #aaa; }
+    /* 사람별 장기(1년) 기도제목 */
+    .long { margin: 10px 0 4px; padding: 10px 12px; background: #f1f7f1; border-left: 4px solid #3a7d4f; border-radius: 0 8px 8px 0; }
+    .l-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .l-head b { font-size: 13px; color: #2c6540; }
+    .l-head small { color: #777; font-size: 11px; font-weight: 400; margin-left: 6px; }
+    .l-head button { font-size: 12px; padding: 4px 10px; white-space: nowrap; }
+    .l-text { white-space: pre-wrap; font-size: 15px; line-height: 1.75; margin-top: 4px; }
+    .l-text:empty::before { content: "아직 장기 기도제목이 없어요."; color: #999; font-size: 14px; }
+    .s-label { font-size: 13px; font-weight: 700; color: #555; padding: 10px 4px 0; }
+    .s-label + .p-text { padding-top: 2px; }
     .person textarea { min-height: 70vh; line-height: 1.7; margin-top: 8px; font-size: 15px; resize: vertical; }
+    .person .long textarea { min-height: 150px; }
     .edit-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
     .chip { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
     .chip.ok { background: #2a7; color: #fff; }
@@ -257,6 +268,7 @@
     .doc .d-verse { margin: 0 0 1.4em; }
     .doc .d-sec { margin: 0 0 1.4em; }
     .doc h2 { font-size: 13pt; margin: 0 0 3px; break-after: avoid-page; }
+    .doc .d-term { font-weight: 700; margin-top: .3em; break-after: avoid-page; }
     .doc .d-num { }
     .doc .d-sub { }
     .doc .d-line { }
@@ -733,10 +745,11 @@
       show("main");
       $("list").innerHTML = '<div class="status">불러오는 중…</div>';
       $("jump").innerHTML = ""; $("title").textContent = ""; $("verse").textContent = ""; $("periodLabel").textContent = "";
-      let res = null;
-      try { res = await rpc("get_period", { pid: id }); } catch (e) {}
+      let res = null, long = null;
+      [res, long] = await Promise.all([rpc("get_period", { pid: id }).catch(() => null), rpc("get_longterm", { pid: id }).catch(() => null)]);
       if (!res || !res.ok) { $("list").innerHTML = '<div class="status">불러오지 못했어요.</div>'; return; }
       current = res;
+      current.long = long && long.ok ? long : null;   // 장기 기도제목을 못 받아도 2개월 기도제목은 그대로 보여요
       const editable = res.editable !== false;
       $("editPeriod").classList.toggle("hide", !editable);
       $("readonlyNote").classList.toggle("hide", editable);
@@ -788,6 +801,7 @@
           box.querySelector("b").textContent = p.name;
           box.querySelector(".p-text").textContent = p.text;
           headHtml(box, p);
+          longBox(box, p);
           const acts = box.querySelector(".acts");
           if (editable) {
             const e = document.createElement("button"); e.textContent = "수정";
@@ -829,8 +843,61 @@
       if (onlyWait && on) setTimeout(render, 500);
     }
 
+    // ---------- 사람별 장기(1년) 기도제목: 같은 해의 모든 기간에서 같은 내용이 보여요 ----------
+    const shortLabel = () => (current.label || "").replace(/^\d+년\s*/, "") + " 기도제목";
+    const longOf = p => (!isGroup(p) && current.long && Object.hasOwn(current.long.items, p.name)) ? current.long.items[p.name] : null;
+    function longBox(box, p) {
+      const L = current.long;
+      if (!L || isGroup(p)) return;
+      if (!L.editable && !(longOf(p) || {}).text) return;   // 지난 해에 적은 게 없으면 빈칸을 보여주지 않음
+      const el = document.createElement("div"); el.className = "long";
+      el.innerHTML = '<div class="l-head"><b></b></div><div class="l-text"></div>';
+      const view = el.querySelector(".l-text");
+      const paint = () => {
+        const it = longOf(p);
+        el.querySelector("b").innerHTML = "🌳 " + L.year + "년 장기 기도제목<small>" + (it ? md(it.updated) + " 수정" : "") + "</small>";
+        view.textContent = it ? it.text : "";
+      };
+      paint();
+      if (L.editable) {
+        const b = document.createElement("button"); b.textContent = "수정";
+        b.addEventListener("click", () => {
+          if (box.querySelector("textarea")) { toast("지금 고치는 내용을 먼저 저장해 주세요"); return; }
+          const it = longOf(p), ver = it ? it.ver : "";
+          const ta = document.createElement("textarea"); ta.value = it ? it.text : "";
+          ta.placeholder = L.year + "년 한 해 동안 기도할 제목을 적어 주세요";
+          const acts = document.createElement("div"); acts.className = "edit-actions";
+          acts.innerHTML = '<button>취소</button><button class="primary">저장</button>';
+          const [cancel, save] = acts.children;
+          view.classList.add("hide"); b.classList.add("hide"); el.append(ta, acts);
+          const grow = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 4 + "px"; };
+          grow(); ta.addEventListener("input", grow); ta.focus();
+          const close = () => { ta.remove(); acts.remove(); view.classList.remove("hide"); b.classList.remove("hide"); };
+          cancel.addEventListener("click", close);
+          save.addEventListener("click", async () => {
+            save.disabled = true; save.textContent = "저장 중…";
+            const text = ta.value.trim();
+            let res = null;
+            try { res = await rpc("save_longterm", { pid: current.id, p_name: p.name, p_text: text, p_ver: ver }); } catch (e) {}
+            if (res && res.ok) {
+              L.items[p.name] = { text, updated: res.updated, ver: res.ver };
+              close(); paint(); toast("장기 기도제목을 저장했어요");
+              return;
+            }
+            save.disabled = false; save.textContent = "저장";
+            toast(res && res.error === "conflict" ? "그사이 다른 분이 고쳤어요. 적은 글을 복사해 두고 새로고침해 주세요."
+                : res && res.error === "locked" ? "지난 해는 수정할 수 없어요." : "저장하지 못했어요. 다시 시도해 주세요.");
+          });
+        });
+        el.querySelector(".l-head").appendChild(b);
+      }
+      const text = box.querySelector(".p-text"), label = document.createElement("div");
+      label.className = "s-label"; label.textContent = "🌱 " + shortLabel();
+      text.before(el, label);
+    }
+
     function edit(box, p) {
-      if (box.querySelector("textarea")) return;
+      if (box.querySelector("textarea")) { toast("지금 고치는 내용을 먼저 저장해 주세요"); return; }
       const text = box.querySelector(".p-text");
       text.classList.add("hide");
       const ta = document.createElement("textarea");
@@ -971,9 +1038,12 @@
       ppl.forEach(p => {
         // 첫 줄이 "(말씀)" 이면 이름 옆으로 올려요 (원래 문서 모양처럼)
         let text = p.text || "", ref = "";
+        const long = (longOf(p) || {}).text || "";
         const m = text.match(/^\(([^)\n]+)\)\s*\n?/);
         if (m) { ref = "(" + m[1] + ")"; text = text.slice(m[0].length); }
-        h += '<section class="d-sec"><h2>' + esc(p.name) + (ref ? '<span class="d-ref">' + esc(ref) + '</span>' : '') + '</h2>' + bodyHtml(text) + '</section>';
+        h += '<section class="d-sec"><h2>' + esc(p.name) + (ref ? '<span class="d-ref">' + esc(ref) + '</span>' : '') + '</h2>'
+          + (long ? '<div class="d-term">[' + current.long.year + '년 장기 기도제목]</div>' + bodyHtml(long) + '<div class="d-term">[' + esc(shortLabel()) + ']</div>' : '')
+          + bodyHtml(text) + '</section>';
       });
       $("doc").innerHTML = pvEdits[pvKey(t)] || h;
       pvTeam = t;
