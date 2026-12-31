@@ -208,7 +208,8 @@
     .bb-row { display: block; width: 100%; text-align: left; border: none; border-bottom: 1px solid #ddd; border-radius: 0; padding: 14px 4px; font-weight: 400; }
     .bb-row .top { display: flex; align-items: baseline; gap: 8px; }
     .bb-row .top b { font-size: 16px; }
-    .bb-row .top span { font-size: 13px; color: #555; }
+    .bb-row .top b { flex: none; }
+    .bb-row .top span { font-size: 13px; color: #555; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .bb-row .top i, .bb-tag { font-style: normal; font-size: 12px; margin-left: auto; white-space: nowrap; color: #2b5a8c; font-weight: 700; }
     .bb-row .top i.late, .bb-tag.late { color: #b3541e; }
     .bb-row .top i.none { color: #999; font-weight: 400; }
@@ -219,7 +220,8 @@
     .bb-goal .g1 b { font-size: 18px; color: #1f4468; }
     .bb-goal .g1 button { margin-left: auto; font-size: 12px; padding: 5px 10px; flex: none; }
     .bb-goal .g2 { font-size: 13px; color: #555; margin-top: 4px; line-height: 1.6; }
-    .bb-goal .g3 { display: flex; justify-content: space-between; font-size: 13px; margin-top: 6px; }
+    .bb-goal .g3 { display: flex; justify-content: space-between; font-size: 13px; margin-top: 10px; }
+    .bb-goal .bb-bar { margin-top: 5px; }
     .bb-mine { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 12px 2px 0; }
     .bb-mine input { width: auto; }
     .bb-form { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; padding: 14px; border: 1px solid #2b5a8c; border-radius: 8px; background: #f7fafd; }
@@ -228,9 +230,31 @@
     .bb-form .two { display: flex; gap: 8px; }
     .bb-form input { min-width: 0; max-width: 100%; min-height: 44px; padding: 10px 6px; -webkit-appearance: none; appearance: none; }
     .bb-reads { display: flex; gap: 6px; }
-    .bb-reads button { flex: 1; padding: 10px 0; }
+    .bb-reads button { flex: 1; padding: 10px 0; white-space: nowrap; }
     .bb-reads button.on { background: #2b5a8c; border-color: #2b5a8c; color: #fff; }
     .bb-reads select { flex: 1.3; width: auto; padding: 8px 4px; }
+    .bb-seg { display: flex; border: 1px solid #333; border-radius: 6px; overflow: hidden; }
+    .bb-seg button { flex: 1; border: none; border-radius: 0; padding: 10px 2px; font-size: 14px; line-height: 1.3; }
+    .bb-seg button + button { border-left: 1px solid #333; }
+    .bb-seg button.on { background: #2b5a8c; color: #fff; }
+    .bb-seg small { display: block; font-size: 11px; font-weight: 400; opacity: .8; }
+    .bb-seg button:disabled { background: #f3f3f3; color: #999; opacity: 1; }
+    .bb-side { border: 1px solid #c9d8e6; border-radius: 6px; padding: 10px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
+    .bb-sh { display: flex; align-items: center; justify-content: space-between; }
+    .bb-sh b { font-size: 15px; color: #1f4468; }
+    .bb-sh button { font-size: 12px; font-weight: 400; padding: 4px 10px; border-color: #bbb; }
+    .bb-why { font-size: 13px; color: #b3541e; line-height: 1.5; }
+    .bb-books { display: flex; flex-wrap: wrap; gap: 5px; max-height: 220px; overflow-y: auto; border: 1px solid #ddd; border-radius: 6px; padding: 8px; background: #fff; }
+    .bb-books button { font-size: 13px; font-weight: 400; padding: 6px 9px; border-color: #bbb; }
+    .bb-books button.on { background: #2b5a8c; border-color: #2b5a8c; color: #fff; }
+    .bb-per { display: flex; align-items: center; gap: 8px; }
+    .bb-per button { padding: 9px 16px; font-size: 16px; }
+    .bb-per input { width: 76px; text-align: center; font-size: 17px; font-weight: 700; }
+    .bb-per span { margin-left: -2px; }
+    .bb-per b { font-size: 14px; color: #1f4468; margin-right: 4px; }
+    .bb-tot { font-size: 14px; color: #1f4468; font-weight: 700; margin-top: 14px; padding: 8px 10px; background: #eef4fa; border-radius: 6px; line-height: 1.5; }
+    .bb-more { border-bottom: 1px solid #ddd; padding: 12px 0; }
+    .bb-more summary { font-size: 14px; font-weight: 700; color: #2b5a8c; cursor: pointer; }
     .bb-prev { font-size: 14px; color: #1f4468; line-height: 1.6; }
     .bb-acts { display: flex; gap: 8px; }
     .bb-acts .del { border-color: #d33; color: #d33; margin-right: auto; }
@@ -263,10 +287,12 @@
     .bb-ph button { flex: none; border-color: #2b5a8c; color: #2b5a8c; }
     .bb-ph button.on { background: #2b5a8c; color: #fff; }
     .bb-sum { font-size: 15px; line-height: 1.75; margin-top: 10px; word-break: keep-all; overflow-wrap: anywhere; }
-    .bb-sum div { white-space: pre-wrap; }
-    .bb-sum .h { font-weight: 700; color: #1f4468; margin-top: 10px; }
+    .bb-sum div { white-space: pre-wrap; margin-top: 8px; }
+    .bb-sum .h { font-weight: 700; color: #1f4468; margin-top: 14px; }
     .bb-sum .no { color: #999; font-size: 14px; }
-    .bb-yt { display: inline-block; margin-top: 8px; font-size: 13px; color: #2b5a8c; }
+    .bb-yt { display: block; margin-top: 10px; padding: 10px 12px; font-size: 14px; font-weight: 700; color: #c4302b; border: 1px solid #e3b5b3; border-radius: 6px; text-decoration: none; line-height: 1.4; }
+    .bb-vids { padding: 14px 0; border-bottom: 1px solid #ddd; }
+    .bb-vids b { font-size: 14px; }
     .bb-admin { margin-top: 26px; padding: 14px; border: 1px dashed #999; border-radius: 8px; font-size: 13px; line-height: 1.6; color: #555; }
     .bb-admin b { color: #222; }
     .bb-admin input { margin-top: 8px; font-size: 13px; }
@@ -845,8 +871,9 @@
     }
 
     // ---------- 성경통독 ----------
-    // 성경 전체를 365회차로 나눈 읽기표를 써요. 목표가 N독이면 N×365회차를 시작일~마치는 날에 고르게 나눠요.
-    // seq = (몇 독째 - 1) × 365 + 회차 → 목표나 기간을 바꿔도 읽은 기록은 그대로예요.
+    // 표준(std): 365회차 읽기표. N독이면 N×365회차를 시작일~마치는 날에 고르게 나눠요. seq = (몇 독째-1)×365 + 회차
+    // 장 단위(chap): 구약·신약(tracks)을 저마다 몇 독 할지 정하고, 하루 몇 장(per)이나 마치는 날로 나눠 매일 함께 읽어요. seq = 100000 + (몇 독째-1)×1189 + 성경 전체에서 몇 번째 장
+    // seq 는 목표를 바꿔도 뜻이 같아서 읽은 기록이 그대로 남아요. (표준과 장 단위 기록은 따로)
     const BB_ME = "soldier.bible.me", BB_N = 365, DOW = "일월화수목금토";
     const BB_BOOKS = { 창: "창세기", 출: "출애굽기", 레: "레위기", 민: "민수기", 신: "신명기", 수: "여호수아", 삿: "사사기", 룻: "룻기", 삼상: "사무엘상", 삼하: "사무엘하",
       왕상: "열왕기상", 왕하: "열왕기하", 대상: "역대상", 대하: "역대하", 스: "에스라", 느: "느헤미야", 에: "에스더", 욥: "욥기", 시: "시편", 잠: "잠언", 전: "전도서", 아: "아가",
@@ -854,27 +881,94 @@
       습: "스바냐", 학: "학개", 슥: "스가랴", 말: "말라기", 마: "마태복음", 막: "마가복음", 눅: "누가복음", 요: "요한복음", 행: "사도행전", 롬: "로마서", 고전: "고린도전서", 고후: "고린도후서",
       갈: "갈라디아서", 엡: "에베소서", 빌: "빌립보서", 골: "골로새서", 살전: "데살로니가전서", 살후: "데살로니가후서", 딤전: "디모데전서", 딤후: "디모데후서", 딛: "디도서", 몬: "빌레몬서",
       히: "히브리서", 약: "야고보서", 벧전: "베드로전서", 벧후: "베드로후서", 요일: "요한일서", 요이: "요한이서", 요삼: "요한삼서", 유: "유다서", 계: "요한계시록" };
+    // 책별 장 수 (위 차례 그대로)
+    const BB_LEN = [50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
+    const BB_KEYS = Object.keys(BB_BOOKS), BB_OT = 39, BB_ALL = 1189, BB_BASE = 100000;
+    const BB_CH = [];   // [책 약자, 장] × 1189
+    BB_KEYS.forEach((k, i) => { for (let c = 1; c <= BB_LEN[i]; c++) BB_CH.push([k, c]); });
     let BB = null, BP = null, bbSeq = 0;
     const bbSum = {};   // 회차별 요약(한 번 받은 것은 다시 받지 않음)
     const dNum = iso => Date.parse(iso + "T00:00:00Z") / 864e5, dIso = n => new Date(n * 864e5).toISOString().slice(0, 10);
     const dText = iso => +iso.slice(5, 7) + "월 " + +iso.slice(8) + "일 (" + DOW[new Date(iso + "T00:00:00Z").getUTCDay()] + ")";
     const dDot = iso => iso.slice(0, 4) + "." + +iso.slice(5, 7) + "." + +iso.slice(8);
     const planDays = p => dNum(p.to) - dNum(p.from) + 1;
-    // 그날 읽을 seq 목록 (서버의 sa_bible_due 와 같은 계산)
+    // 범위("ot"·"nt"·"시,잠")에 든 책들 / 장 번호(1~1189) 목록
+    const scopeBooks = sc => sc === "ot" ? BB_KEYS.slice(0, BB_OT) : sc === "nt" ? BB_KEYS.slice(BB_OT) : BB_KEYS.filter(k => sc.split(",").includes(k));
+    const scopeCache = {};
+    const scopeCh = sc => scopeCache[sc] || (scopeCache[sc] = (b => BB_CH.reduce((a, c, i) => (b.has(c[0]) && a.push(i + 1), a), []))(new Set(scopeBooks(sc))));
+    const isNT = sc => BB_KEYS.indexOf(scopeBooks(sc)[0]) >= BB_OT;
+    const scopeName = sc => { if (sc === "ot") return "구약"; if (sc === "nt") return "신약";
+      const b = scopeBooks(sc); return b.length <= 2 ? b.map(k => BB_BOOKS[k]).join("·") : BB_BOOKS[b[0]] + " 외 " + (b.length - 1) + "권"; };
+    const isChap = plan => plan.mode === "chap";
+    const tracksOf = plan => isChap(plan) ? plan.tracks : [{ reads: plan.reads }];   // 표준은 읽기표 하나
+    const trLen = tr => tr.scope ? scopeCh(tr.scope).length : BB_N;
+    const trTotal = tr => tr.reads * trLen(tr);
+    const total = plan => tracksOf(plan).reduce((a, tr) => a + trTotal(tr), 0);
+    const unit = plan => isChap(plan) ? "장" : "회차";
+    // 읽는 차례(1~trTotal) → seq
+    const seqAt = (tr, i) => { if (!tr.scope) return i; const c = scopeCh(tr.scope), r = Math.floor((i - 1) / c.length); return BB_BASE + r * BB_ALL + c[(i - 1) % c.length]; };
+    // k일째까지 읽을 양
+    const upTo = (plan, tr, k) => { const T = trTotal(tr), D = planDays(plan); k = Math.max(0, Math.min(k, D)); return tr.per ? Math.min(T, k * tr.per) : Math.ceil(k * T / D); };
+    const dayNo = (plan, iso) => dNum(iso) - dNum(plan.from) + 1;
+    // 그날 읽을 seq 목록 (구약 먼저, 그다음 신약)
     function bbPortion(plan, iso) {
-      const D = planDays(plan), k = dNum(iso) - dNum(plan.from) + 1, T = plan.reads * BB_N, out = [];
-      if (k < 1 || k > D) return out;
-      for (let s = Math.floor((k - 1) * T / D) + 1, e = Math.floor(k * T / D); s <= e; s++) out.push(s);
+      const k = dayNo(plan, iso), out = []; if (k < 1 || k > planDays(plan)) return out;
+      tracksOf(plan).forEach(tr => { for (let i = upTo(plan, tr, k - 1) + 1, e = upTo(plan, tr, k); i <= e; i++) out.push(seqAt(tr, i)); });
       return out;
     }
-    const seqNo = s => (s - 1) % BB_N + 1, seqRound = s => Math.floor((s - 1) / BB_N) + 1;
-    const refOf = s => BB.refs[seqNo(s) - 1] || "";
+    // 읽은 수와 밀린 수(어제까지 기준): 전체와 구약·신약 따로
+    function bbCount(plan, done, today) {
+      const parts = tracksOf(plan).map(tr => {
+        const T = trTotal(tr), due = upTo(plan, tr, dayNo(plan, today) - 1); let n = 0, late = 0;
+        for (let i = 1; i <= T; i++) if (done.has(seqAt(tr, i))) n++; else if (i <= due) late++;
+        return { tr, n, late, T };
+      });
+      const sum = k => parts.reduce((a, x) => a + x[k], 0);
+      return { n: sum("n"), late: sum("late"), T: sum("T"), parts };
+    }
+    const toSet = ranges => { const s = new Set(); ranges.forEach(([a, b]) => { for (let i = a; i <= b; i++) s.add(i); }); return s; };
+    const chOf = s => BB_CH[(s - BB_BASE - 1) % BB_ALL];
+    const seqNo = s => (s - 1) % BB_N + 1;
+    const seqRound = s => s > BB_BASE ? Math.floor((s - BB_BASE - 1) / BB_ALL) + 1 : Math.floor((s - 1) / BB_N) + 1;
     const refFull = r => r.split(", ").map(x => {
       const m = x.match(/^([가-힣]+)(\d.*)$/); if (!m) return x;
-      const v = m[2].replace("-", "–"), unit = m[1] === "시" ? "편" : "장";
-      return (BB_BOOKS[m[1]] || m[1]) + " " + (v.includes(":") ? v.replace(":", unit + " ") + "절" : v + unit);
+      const v = m[2].replace("-", "–"), u = m[1] === "시" ? "편" : "장";
+      return (BB_BOOKS[m[1]] || m[1]) + " " + (v.includes(":") ? v.replace(":", u + " ") + "절" : v + u);
     }).join(", ");
-    const bbPace = plan => { const x = plan.reads * BB_N / planDays(plan); return x >= 1 ? "하루 " + (Number.isInteger(x) ? x : "약 " + x.toFixed(1)) + "회차" : Math.round(1 / x * 10) / 10 + "일에 1회차"; };
+    // 여러 분량을 짧은 표기 목록으로: 표준은 회차마다 하나, 맞춤은 이어지는 장을 묶어서 "마1-3"
+    function refList(seqs) {
+      const out = [];
+      seqs.forEach(s => {
+        if (s <= BB_BASE) { out.push(BB.refs[seqNo(s) - 1] || ""); return; }
+        const [k, c] = chOf(s), l = out[out.length - 1];
+        if (l && l.k === k && l.b === c - 1) l.b = c; else out.push({ k, a: c, b: c });
+      });
+      return out.map(x => typeof x === "string" ? x : x.k + x.a + (x.b > x.a ? "-" + x.b : ""));
+    }
+    const refText = seqs => refList(seqs).map(refFull).join(seqs[0] > BB_BASE ? ", " : " / ");
+    const num1 = v => String(Math.round(v * 10) / 10);
+    const trPace = (plan, tr) => { const x = tr.per || trTotal(tr) / planDays(plan), u = unit(plan); return x >= .95 ? (Number.isInteger(x) ? x : "약 " + num1(x)) + u : "약 " + num1(1 / x) + "일에 1" + u; };
+    const bbPace = plan => "하루 " + tracksOf(plan).map(tr => (tr.scope ? scopeName(tr.scope) + " " : "") + trPace(plan, tr)).join(" · ");
+    const planName = plan => isChap(plan) ? plan.tracks.map(tr => scopeName(tr.scope) + " " + tr.reads + "독").join(" · ") : "구약 " + plan.reads + "독 · 신약 " + plan.reads + "독";
+    // 장 → 그 장이 들어 있는 회차들 (시편은 읽기표에 두 번 넘게 나와서 처음 한 바퀴만)
+    let chDays = null;
+    function daysOf(k, c) {
+      if (!chDays) { chDays = {}; BB.refs.forEach((r, i) => r.split(", ").forEach(x => {
+        const m = x.match(/^([가-힣]+)(\d+)(?:-(\d+))?(:.*)?$/); if (!m || (m[1] === "시" && i >= 155)) return;
+        for (let q = +m[2]; q <= +(m[4] ? m[2] : m[3] || m[2]); q++) (chDays[m[1] + q] = chDays[m[1] + q] || []).push(i + 1); })); }
+      return chDays[k + c] || [];
+    }
+    // 회차 요약에서 그 장 줄만 고르기: "창세기 1장: …", "욥기 4~5장: …", "시편 119:1-32: …", "유다서: …"
+    function chLines(text, k, c) {
+      const name = BB_BOOKS[k];
+      return String(text || "").split(/\r?\n/).map(l => l.trim()).filter(l => {
+        if (!l.startsWith(name)) return false;
+        const z = l.slice(name.length), v = z.match(/^\s*(\d+)\s*[:：]\s*\d+\s*[-~–]\s*\d+\s*[:：]/); if (v) return c === +v[1];
+        const m = z.match(/^\s*(?:(\d+)\s*(?:[-~–]\s*(\d+)\s*)?[장편][^:：]{0,20})?[:：]/); if (!m) return false;
+        return m[1] ? c >= +m[1] && c <= +(m[2] || m[1]) : BB_LEN[BB_KEYS.indexOf(k)] === 1;
+      });
+    }
+    const bbExtra = text => { const t = String(text || ""), i = t.search(/^\s*(📚|💡)/mu); return i < 0 ? "" : t.slice(i).trim(); };
     const pct = (a, b) => b ? Math.floor(a / b * 100) : 0;
 
     async function bbLoad(year) {
@@ -886,14 +980,15 @@
       $("bbList").innerHTML = '<div class="status">불러오는 중…</div>'; $("bbMe").classList.add("hide"); $("bbNote").textContent = "";
       const r = await bbLoad(year); if (sq !== bbSeq) return;
       if (!r) { $("bbList").innerHTML = '<div class="status">불러오지 못했어요.</div>'; return; }
-      BB = r; drawBible();
+      BB = r; BB.people.forEach(p => { if (p.plan) p.st = bbCount(p.plan, toSet(p.done), BB.today); }); drawBible();
     }
     function bbState(p) {
       if (!p.plan) return ["목표 없음", "none"];
-      if (p.done >= p.plan.reads * BB_N) return ["완독 🎉", ""];
+      if (p.st.n >= p.st.T) return ["완독 🎉", ""];
       if (BB.today < p.plan.from) return [dDot(p.plan.from).slice(5) + " 시작", "none"];
-      return p.missed > 0 ? [p.missed + "회차 밀림", "late"] : ["계획대로", ""];
+      return p.st.late > 0 ? [p.st.late + unit(p.plan) + " 밀림", "late"] : ["계획대로", ""];
     }
+    const openPerson = p => go({ v: "bibleP", year: p.plan ? p.plan.year : BB.year, name: p.name });
     function drawBible() {
       const ys = $("bbYears"); ys.innerHTML = ""; ys.classList.toggle("hide", BB.years.length < 2);
       BB.years.forEach(y => { const b = el2("button"); b.textContent = y + "년"; b.classList.toggle("on", y === BB.year);
@@ -903,10 +998,10 @@
       if (me) {
         box.innerHTML = "<span></span><small></small>";
         const seqs = me.plan ? bbPortion(me.plan, BB.today) : [];
-        box.firstChild.textContent = !me.plan ? me.name + " 님, 통독 목표를 정해 주세요" : seqs.length ? "오늘 " + seqs.map(s => refFull(refOf(s))).join(" / ")
+        box.firstChild.textContent = !me.plan ? me.name + " 님, 통독 목표를 정해 주세요" : seqs.length ? "오늘 " + refText(seqs)
           : BB.today < me.plan.from ? dText(me.plan.from) + "부터 시작해요" : "오늘은 읽을 분량이 없어요";
-        box.lastChild.textContent = me.name + (me.plan ? " · " + me.plan.reads + "독 목표 · " + bbState(me)[0] : "") + " · 눌러서 열기";
-        box.onclick = () => go({ v: "bibleP", year: BB.year, name: me.name });
+        box.lastChild.textContent = me.name + (me.plan ? " · " + planName(me.plan) + " 목표 · " + bbState(me)[0] : "") + " · 눌러서 열기";
+        box.onclick = () => openPerson(me);
       }
       $("bbNote").textContent = me ? "이름을 누르면 그 사람의 일정이 보여요." : "내 이름을 눌러 목표를 정해 주세요. 리더가 대신 정해 줄 수도 있어요.";
       [...$("bbTabs").children].forEach(b => b.classList.toggle("on", b.dataset.team === tab));
@@ -917,11 +1012,11 @@
         b.querySelector("b").textContent = p.name;
         b.querySelector("i").textContent = txt; b.querySelector("i").className = cls;
         if (p.plan) {
-          const T = p.plan.reads * BB_N, v = pct(p.done, T);
-          b.querySelector("span").textContent = p.plan.reads + "독 · " + v + "%";
+          const v = pct(p.st.n, p.st.T);
+          b.querySelector("span").textContent = planName(p.plan) + " · " + v + "%";
           const bar = el2("div", "bb-bar"); bar.innerHTML = "<i></i>"; bar.firstChild.style.width = v + "%"; b.append(bar);
         }
-        b.addEventListener("click", () => go({ v: "bibleP", year: BB.year, name: p.name }));
+        b.addEventListener("click", () => openPerson(p));
         list.append(b);
       });
       if (!list.children.length) list.innerHTML = '<div class="status">아직 사람이 없어요.</div>';
@@ -932,11 +1027,11 @@
     async function showBiblePerson(year, name) {
       show("bibleP"); const sq = ++bbSeq; BP = null;
       $("bpTitle").textContent = name + " · 성경통독"; $("bpBody").innerHTML = '<div class="status">불러오는 중…</div>';
-      const [b, r] = await Promise.all([BB && BB.year === year ? BB : bbLoad(year), rpc("get_bible_person", { p_year: year, p_name: name }).catch(() => null)]);
+      const [b, r] = await Promise.all([BB || bbLoad(year), rpc("get_bible_person", { p_year: year, p_name: name }).catch(() => null)]);
       if (sq !== bbSeq) return;
       if (!b || !r || !r.ok) { $("bpBody").innerHTML = '<div class="status">불러오지 못했어요.</div>'; return; }
       BB = b;
-      BP = { year, name, plan: r.plan, done: new Set(r.done), today: r.today, form: !r.plan };
+      BP = { year, name, plan: r.plan, done: toSet(r.done), today: r.today, form: !r.plan };
       bpPick(); drawPerson();
     }
     // 처음 보여 줄 날: 오늘. 기간 밖이면 시작일이나 마지막 날
@@ -956,53 +1051,109 @@
       body.append(cal, day); drawCal(); drawDay();
     }
     function goalBox() {
-      const p = BP.plan, T = p.reads * BB_N, n = [...BP.done].filter(s => s <= T).length, d = el2("div", "bb-goal");
-      const k = Math.max(0, Math.min(planDays(p), dNum(BP.today) - dNum(p.from)))   /* 어제까지 */, due = Math.floor(k * T / planDays(p));
-      let late = 0; for (let s = 1; s <= due; s++) if (!BP.done.has(s)) late++;
-      d.innerHTML = '<div class="g1"><b></b><button>목표 바꾸기</button></div><div class="g2"></div><div class="bb-bar"><i></i></div><div class="g3"><span></span><span class="bb-tag"></span></div>';
-      d.id = "bpGoal"; d.querySelector("b").textContent = "성경 " + p.reads + "독";
-      d.querySelector(".g2").textContent = dDot(p.from) + " ~ " + dDot(p.to) + " · " + bbPace(p);
-      d.querySelector(".bb-bar i").style.width = pct(n, T) + "%";
-      d.querySelector(".g3 span").textContent = n + " / " + T + "회차 (" + pct(n, T) + "%)";
-      const t = d.querySelector(".bb-tag"); t.textContent = n >= T ? "완독 🎉" : BP.today < p.from ? "" : late ? late + "회차 밀림" : "계획대로"; t.classList.toggle("late", late > 0 && n < T);
+      const p = BP.plan, { n, late, T, parts } = bbCount(p, BP.done, BP.today), d = el2("div", "bb-goal");
+      d.innerHTML = '<div class="g1"><b></b><button>목표 바꾸기</button></div><div class="g2"></div>';
+      d.id = "bpGoal"; d.querySelector("b").textContent = planName(p);
+      d.querySelector(".g2").textContent = dDot(p.from) + " ~ " + dDot(p.to) + " · " + (isChap(p) ? "" : "365 읽기표 ") + bbPace(p);
+      parts.forEach(x => {
+        const g = el2("div", "g3"), bar = el2("div", "bb-bar"); g.innerHTML = "<span></span><span class='bb-tag'></span>"; bar.innerHTML = "<i></i>"; bar.firstChild.style.width = pct(x.n, x.T) + "%";
+        g.firstChild.textContent = (x.tr.scope ? scopeName(x.tr.scope) + " " : "") + x.n + " / " + x.T + unit(p) + " (" + pct(x.n, x.T) + "%)";
+        const t = g.lastChild; t.textContent = x.n >= x.T ? "완독 🎉" : BP.today < p.from ? "" : x.late ? x.late + unit(p) + " 밀림" : "계획대로"; t.classList.toggle("late", x.late > 0 && x.n < x.T);
+        d.append(g, bar);
+      });
       d.querySelector("button").addEventListener("click", () => { BP.form = true; drawPerson(); });
       return d;
     }
     function planForm() {
-      const old = BP.plan, d = el2("div", "bb-form");
-      let reads = old ? old.reads : 1;
-      d.innerHTML = '<div class="bb-q">이번 목표는 몇 독인가요?</div><div class="bb-reads"><button type="button">1독</button><button type="button">2독</button><button type="button">3독</button><select aria-label="4독 이상"><option value="">더 많이</option></select></div>' +
+      const old = BP.plan, d = el2("div", "bb-form"), start = BP.year + "-01-01";
+      // 화면 상태: 구약·신약 저마다 { 횟수, 고른 책(없으면 전체), 하루 장수 }, by = std(읽기표) / day(하루 몇 장) / end(마치는 날)
+      const side = (nt, per) => ({ nt, all: nt ? "nt" : "ot", reads: 1, books: null, per });
+      const S = [side(false, 3), side(true, 1)];
+      let by = "std", why = "";
+      if (old && isChap(old)) {
+        S.forEach(x => { x.reads = 0; });
+        old.tracks.forEach(tr => { const x = S[isNT(tr.scope) ? 1 : 0]; x.reads = tr.reads; if (tr.scope !== x.all) { x.books = new Set(tr.scope.split(",")); } if (tr.per) x.per = tr.per; });
+        by = old.tracks[0].per ? "day" : "end";
+      } else if (old) S.forEach(x => { x.reads = old.reads; });
+      const row = i => '<div class="bb-side" data-i="' + i + '"><div class="bb-sh"><b>' + (i ? "신약" : "구약") + '</b><button type="button" class="bb-pick"></button></div>' +
+        '<div class="bb-reads"><button type="button" data-n="0">안 함</button><button type="button" data-n="1">1독</button><button type="button" data-n="2">2독</button><button type="button" data-n="3">3독</button><select aria-label="' + (i ? "신약" : "구약") + ' 4독 이상"><option value="">더</option></select></div><div class="bb-books"></div></div>';
+      const perRow = i => '<div class="bb-per" data-i="' + i + '"><b>' + (i ? "신약" : "구약") + '</b><button type="button" data-d="-1" aria-label="한 장 줄이기">−</button><input type="number" inputmode="numeric" min="1" max="150" aria-label="' + (i ? "신약" : "구약") + ' 하루 장 수"><span>장</span><button type="button" data-d="1" aria-label="한 장 늘리기">＋</button></div>';
+      d.innerHTML = '<div class="bb-q">몇 번 읽을까요?</div>' + row(0) + row(1) +
+        '<div class="bb-q">하루 분량</div><div class="bb-seg"><button type="button" data-v="std">표준<small>365 읽기표</small></button><button type="button" data-v="day">하루 몇 장<small>장 수 정하기</small></button><button type="button" data-v="end">기간 맞춤<small>마치는 날 정하기</small></button></div>' +
+        '<div class="bb-why"></div>' + perRow(0) + perRow(1) +
         '<div class="two"><label>시작하는 날<input type="date"></label><label>마치는 날<input type="date"></label></div><div class="bb-prev"></div>' +
         '<div class="bb-acts"><button type="button" class="del">목표 지우기</button><button type="button">취소</button><button type="button" class="primary">저장</button></div>';
-      const btns = [...d.querySelectorAll(".bb-reads button")], sel = d.querySelector("select"), [from, to] = d.querySelectorAll("input"), prev = d.querySelector(".bb-prev");
+      const q = x => d.querySelector(x), sides = [...d.querySelectorAll(".bb-side")], pers = [...d.querySelectorAll(".bb-per")], [from, to] = d.querySelectorAll('input[type="date"]'), prev = q(".bb-prev");
       const [del, cancel, save] = d.querySelectorAll(".bb-acts button");
-      for (let i = 4; i <= 10; i++) sel.add(new Option(i + "독", i));
-      const start = BP.year + "-01-01";
+      sides.forEach((el, i) => {
+        const sel = el.querySelector("select"); for (let n = 4; n <= 10; n++) sel.add(new Option(n + "독", n));
+        scopeBooks(S[i].all).forEach(k => { const b = el2("button"); b.type = "button"; b.textContent = BB_BOOKS[k]; b.dataset.b = k; el.querySelector(".bb-books").append(b); });
+        sel.addEventListener("change", () => { S[i].reads = +sel.value || 1; paint(); });
+      });
+      pers.forEach((el, i) => { const inp = el.querySelector("input"); inp.value = S[i].per; inp.addEventListener("input", () => { S[i].per = /^\d+$/.test(inp.value) ? +inp.value : NaN; paint(); }); });
       from.value = old ? old.from : BP.today > start && BP.today.slice(0, 4) == BP.year ? BP.today : start; to.value = old ? old.to : BP.year + "-12-31";
       del.classList.toggle("hide", !old); cancel.classList.toggle("hide", !old);
-      const bad = () => !from.value || !to.value ? "날짜를 모두 골라 주세요." : to.value < from.value ? "마치는 날이 시작하는 날보다 빨라요."
-        : planDays({ from: from.value, to: to.value }) > 1100 ? "기간은 3년까지 정할 수 있어요."
-        : +from.value.slice(0, 4) !== BP.year && +from.value.slice(0, 4) !== BP.year - 1 ? BP.year + "년 목표예요. 시작하는 날을 확인해 주세요." : "";
-      const paint = () => {
-        btns.forEach((b, i) => b.classList.toggle("on", reads === i + 1)); sel.value = reads > 3 ? reads : "";
-        const why = bad(); save.disabled = !!why; if (why) { prev.textContent = why; return; }
-        const p = { reads, from: from.value, to: to.value }, first = bbPortion(p, p.from);
-        prev.textContent = planDays(p) + "일 동안 " + bbPace(p) + "씩 읽어요." + (first.length ? " 첫날은 " + first.map(s => refFull(refOf(s))).join(" / ") + "이에요." : "");
+      const canStd = () => S[0].reads > 0 && S[0].reads === S[1].reads && !S[0].books && !S[1].books;
+      // 화면에서 고른 값 → 저장할 목표. 문제가 있으면 안내 글을 돌려줌
+      const build = () => {
+        if (!from.value) return "시작하는 날을 골라 주세요.";
+        if (+from.value.slice(0, 4) !== BP.year && +from.value.slice(0, 4) !== BP.year - 1) return BP.year + "년 목표예요. 시작하는 날을 확인해 주세요.";
+        const p = { mode: by === "std" ? "std" : "chap", tracks: null, reads: S[0].reads, from: from.value, to: to.value };
+        if (by !== "std") {
+          const use = S.filter(x => x.reads > 0);
+          if (!use.length) return "구약이나 신약 가운데 하나는 1독 이상 골라 주세요.";
+          for (const x of use) { const nm = x.nt ? "신약" : "구약";
+            if (x.books && !x.books.size) return nm + "에서 읽을 책을 하나 이상 골라 주세요.";
+            if (by === "day" && !(x.per >= 1 && x.per <= 150)) return nm + "의 하루 장 수를 1~150 사이로 적어 주세요."; }
+          p.tracks = use.map(x => ({ scope: x.books ? scopeBooks(x.all).filter(k => x.books.has(k)).join(",") : x.all, reads: x.reads, per: by === "day" ? x.per : null }));
+          p.reads = Math.max(...use.map(x => x.reads));
+          if (by === "day") p.to = dIso(dNum(p.from) + Math.max(...p.tracks.map(tr => Math.ceil(trTotal(tr) / tr.per))) - 1);
+        }
+        if (!p.to) return "마치는 날을 골라 주세요.";
+        if (p.to < p.from) return "마치는 날이 시작하는 날보다 빨라요.";
+        if (planDays(p) > 1830) return "5년 안에 마치도록 하루 분량을 늘리거나 횟수를 줄여 주세요.";
+        return p;
       };
-      btns.forEach((b, i) => b.addEventListener("click", () => { reads = i + 1; paint(); }));
-      sel.addEventListener("change", () => { reads = +sel.value || 1; paint(); });
-      [from, to].forEach(x => x.addEventListener("input", paint));
-      const send = async (n, msg) => {
+      const paint = () => {
+        const ok = canStd(); if (by === "std" && !ok) { by = "end"; why = "읽기표는 구약·신약 전체를 같은 횟수로 읽을 때만 쓸 수 있어서, 마치는 날에 맞춰 나눴어요."; } else if (ok) why = "";
+        sides.forEach((el, i) => { const x = S[i];
+          el.querySelectorAll(".bb-reads button").forEach(b => b.classList.toggle("on", +b.dataset.n === x.reads)); el.querySelector("select").value = x.reads > 3 ? x.reads : "";
+          const pk = el.querySelector(".bb-pick"); pk.classList.toggle("hide", !x.reads); pk.textContent = x.books ? "전체로 바꾸기" : "책 고르기";
+          el.querySelector(".bb-books").classList.toggle("hide", !x.books || !x.reads);
+          el.querySelectorAll(".bb-books button").forEach(b => b.classList.toggle("on", !!x.books && x.books.has(b.dataset.b)));
+          pers[i].classList.toggle("hide", by !== "day" || !x.reads); });
+        d.querySelectorAll(".bb-seg button").forEach(b => { b.classList.toggle("on", b.dataset.v === by); b.disabled = b.dataset.v === "std" && !ok; });
+        q(".bb-why").textContent = why; q(".bb-why").classList.toggle("hide", !why);
+        to.parentNode.classList.toggle("hide", by === "day");
+        const p = build(); save.disabled = typeof p === "string"; if (save.disabled) { prev.textContent = p; return; }
+        const seqs = bbPortion(p, p.from), ends = isChap(p) && by === "day" ? p.tracks.map(tr => [scopeName(tr.scope), dIso(dNum(p.from) + Math.ceil(trTotal(tr) / tr.per) - 1)]) : [];
+        prev.textContent = (isChap(p) ? p.tracks.map(tr => scopeName(tr.scope) + " " + tr.reads + "독(" + trTotal(tr) + "장)").join(" + ") + ". " : "")
+          + planDays(p) + "일 동안 " + bbPace(p) + "씩 읽어요."
+          + (ends.length ? " " + ends.map(([n, e]) => n + " " + dDot(e)).join(", ") + "에 마쳐요." : "") + (seqs.length ? " 첫날은 " + refText(seqs) + "이에요." : "")
+          + (old && old.mode !== p.mode && BP.done.size ? " 읽음 표시는 읽기표와 장 단위가 따로 기록돼서, 처음부터 다시 표시하게 돼요." : "");
+      };
+      d.addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b || b.parentNode.className === "bb-acts") return;
+        const sd = b.closest(".bb-side"), x = sd && S[+sd.dataset.i], pr = b.closest(".bb-per");
+        if (b.dataset.n) x.reads = +b.dataset.n;
+        else if (b.dataset.b) x.books.has(b.dataset.b) ? x.books.delete(b.dataset.b) : x.books.add(b.dataset.b);
+        else if (b.classList.contains("bb-pick")) x.books = x.books ? null : new Set();
+        else if (b.dataset.v) { by = b.dataset.v; why = ""; }
+        else if (pr) { const y = S[+pr.dataset.i]; y.per = Math.max(1, Math.min(150, (y.per || 1) + +b.dataset.d)); pr.querySelector("input").value = y.per; }
+        paint();
+      });
+      from.addEventListener("input", paint); to.addEventListener("input", paint);
+      const send = async (p, msg) => {
         const P = BP; [del, save].forEach(b => b.disabled = true);
-        let r = null; try { r = await rpc("save_bible_plan", { p_year: P.year, p_name: P.name, p_reads: n, p_from: from.value || null, p_to: to.value || null, p_ver: old ? old.ver : "" }); } catch (e) {}
+        let r = null; try { r = await rpc("save_bible_plan", { p_year: P.year, p_name: P.name, p_reads: p ? p.reads : 0, p_from: p ? p.from : null, p_to: p ? p.to : null, p_ver: old ? old.ver : "", p_tracks: p ? p.tracks : null }); } catch (e) {}
         if (BP !== P) return;
-        if (r && r.ok) { P.plan = n ? { reads: n, from: from.value, to: to.value, ver: r.ver } : null; P.form = !n; bpPick(); drawPerson(); window.scrollTo(0, 0); toast(msg); return; }
+        if (r && r.ok) { P.plan = p ? { ...p, year: P.year, ver: r.ver } : null; P.form = !p; bpPick(); drawPerson(); window.scrollTo(0, 0); toast(msg); return; }
         if (r && r.error === "conflict") { toast("그사이 다른 분이 목표를 고쳤어요. 최신 내용을 다시 불러왔어요."); showBiblePerson(P.year, P.name); return; }
         del.disabled = false; paint(); toast("저장하지 못했어요. 다시 시도해 주세요.");
       };
-      save.addEventListener("click", () => send(reads, "목표를 저장했어요"));
+      save.addEventListener("click", () => { const p = build(); if (typeof p !== "string") send(p, "목표를 저장했어요"); });
       cancel.addEventListener("click", () => { BP.form = false; drawPerson(); });
-      del.addEventListener("click", () => { if (confirm(BP.name + " 님의 통독 목표를 지울까요? 읽음 표시한 기록은 남아 있어요.")) send(0, "목표를 지웠어요"); });
+      del.addEventListener("click", () => { if (confirm(BP.name + " 님의 통독 목표를 지울까요? 읽음 표시한 기록은 남아 있어요.")) send(null, "목표를 지웠어요"); });
       paint(); return d;
     }
     function drawCal() {
@@ -1021,8 +1172,8 @@
         b.textContent = i + 1;
         if (iso < p.from || iso > p.to) { b.classList.add("off"); b.disabled = true; }
         else {
-          const sm = el2("small"); sm.textContent = seqs.length ? refOf(seqs[0]).split(", ")[0] : "쉼"; b.append(sm);
-          if (seqs.length > 1) { const s2 = el2("small"); s2.textContent = "외 " + (seqs.length - 1); b.append(s2); }
+          const rs = refList(seqs), sm = el2("small"); sm.textContent = rs.length ? rs[0].split(", ")[0] : "쉼"; b.append(sm);
+          if (rs.length > 1) { const s2 = el2("small"); s2.textContent = isChap(p) && rs.length === 2 ? rs[1] : "외 " + (rs.length - 1); b.append(s2); }
           if (seqs.length && n === seqs.length) b.classList.add("done"); else if (n) b.classList.add("part"); else if (seqs.length && iso < BP.today) b.classList.add("late");
           b.addEventListener("click", () => { BP.sel = iso; drawCal(); drawDay(); $("bpDay").scrollIntoView({ behavior: "smooth" }); });
         }
@@ -1043,27 +1194,51 @@
         const all = el2("button", "bb-all primary"), full = seqs.every(s => P.done.has(s)); all.textContent = full ? "이날 읽음 표시 모두 취소" : "이날 분량 모두 읽음";
         all.addEventListener("click", () => markDone(seqs, !full, all)); box.append(all);
       }
+      const cust = isChap(P.plan); let lastNT = null;
       const parts = seqs.map(s => {
         const el = el2("div", "bb-p"), on = P.done.has(s); el.innerHTML = '<div class="bb-ph"><div><b></b><small></small></div><button></button></div><div class="bb-sum"><div class="no">요약을 불러오는 중…</div></div>';
-        el.querySelector("b").textContent = refFull(refOf(s));
-        el.querySelector("small").textContent = (P.plan.reads > 1 ? seqRound(s) + "독째 · " : "") + seqNo(s) + "회차";
+        el.querySelector("b").textContent = refText([s]);
+        // 구약·신약이 바뀌는 자리에 소제목
+        const nt = cust && BB_KEYS.indexOf(chOf(s)[0]) >= BB_OT, reads = cust ? P.plan.tracks.find(tr => isNT(tr.scope) === nt).reads : P.plan.reads;
+        if (cust && nt !== lastNT) { lastNT = nt; const grp = seqs.filter(x => (BB_KEYS.indexOf(chOf(x)[0]) >= BB_OT) === nt), t = el2("div", "bb-tot"); t.textContent = (nt ? "신약" : "구약") + " · " + refText(grp) + " (" + grp.length + "장)"; box.append(t); }
+        el.querySelector("small").textContent = [reads > 1 ? seqRound(s) + "독째" : "", cust ? "" : seqNo(s) + "회차"].filter(Boolean).join(" · ");
         const b = el.querySelector("button"); b.textContent = on ? "읽음 ✓" : "읽음"; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
         b.addEventListener("click", () => markDone([s], !on, b));
         box.append(el); return [s, el];
       });
-      const need = [...new Set(seqs.map(seqNo))].filter(n => !bbSum[n]);
+      const nos = [...new Set(seqs.flatMap(s => cust ? daysOf(...chOf(s)) : [seqNo(s)]))], need = nos.filter(n => !bbSum[n]);
       let failed = false;
       if (need.length) { let r = null; try { r = await rpc("get_bible_days", { p_nos: need }); } catch (e) {} if (r && r.ok) r.days.forEach(d => bbSum[d.no] = d); else failed = true; }
       if (BP !== P || !document.body.contains(box) || !box.contains(share)) return;   // 그사이 다른 날을 눌렀으면 무시
+      const say = (box, text) => text.split(/\r?\n/).forEach(l => { if (!l.trim()) return; const x = el2("div", /^[^\p{L}\p{N}\s\-•·*("'“‘]/u.test(l.trim()) ? "h" : ""); x.textContent = l.trim(); box.append(x); });
+      const sumOf = s => {
+        if (!cust) return (bbSum[seqNo(s)] || {}).summary || "";
+        const [k, c] = chOf(s); return daysOf(k, c).flatMap(n => chLines((bbSum[n] || {}).summary, k, c)).map(l => l.replace(/^[가-힣]+\s*(\d+\s*[장편]\s*)?[:：]\s*/, "")).join("\n");
+      };
+      // 회차 영상 (유튜브 주소만)
+      const urlOf = n => { const u = (bbSum[n] || {}).url || ""; return /^https:\/\/(youtu\.be|(www\.|m\.)?youtube\.com)\//.test(u) ? u : ""; };
+      const video = (n, label) => { if (!urlOf(n)) return null; const a = el2("a", "bb-yt"); a.href = urlOf(n); a.target = "_blank"; a.rel = "noopener"; a.textContent = "▶ " + label; return a; };
       parts.forEach(([s, el]) => {
-        const d = bbSum[seqNo(s)], sum = el.querySelector(".bb-sum"); sum.innerHTML = "";
-        if (d && d.summary) d.summary.split(/\r?\n/).forEach(l => { if (!l.trim()) return; const x = el2("div", /^[^\p{L}\p{N}\s\-•·*("'“‘]/u.test(l.trim()) ? "h" : ""); x.textContent = l.trim(); sum.append(x); });
-        else { const x = el2("div", "no"); x.textContent = failed ? "요약을 불러오지 못했어요. 날짜를 다시 눌러 주세요." : "요약은 준비 중이에요."; sum.append(x); }
-        if (d && d.url) { const a = el2("a", "bb-yt"); a.href = d.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "▶ 영상 보기"; el.append(a); }
+        const sum = el.querySelector(".bb-sum"), text = sumOf(s); sum.innerHTML = "";
+        if (text) say(sum, text);
+        else { const x = el2("div", "no"); x.textContent = failed ? "요약을 불러오지 못했어요. 날짜를 다시 눌러 주세요." : nos.some(n => (bbSum[n] || {}).summary) ? "이 장만 따로 적힌 요약이 없어요." : "요약은 준비 중이에요."; sum.append(x); }
+        const v = cust ? null : video(seqNo(s), "그날 영상 보기"); if (v) sum.before(v);
       });
+      // 맞춤: 읽는 본문이 든 회차의 배경·비유는 아래에 접어서 (시편은 다른 본문에 딸린 요약이라 뺌)
+      if (cust) [...new Set(seqs.filter(s => chOf(s)[0] !== "시").flatMap(s => daysOf(...chOf(s))))].forEach(n => {
+        const t = bbExtra((bbSum[n] || {}).summary); if (!t) return;
+        const x = document.createElement("details"), h = document.createElement("summary"), y = el2("div", "bb-sum"); x.className = "bb-more";
+        h.textContent = refFull(BB.refs[n - 1].split(", ").filter(r => !/^시\d/.test(r)).join(", ")) + " 배경과 비유"; say(y, t); x.append(h, y); box.append(x);
+      });
+      // 맞춤: 영상은 365 회차 단위라, 오늘 본문이 든 회차의 영상을 모두 보여 줌
+      if (cust && nos.some(urlOf)) {
+        const x = el2("div", "bb-vids"), h = el2("b"); h.textContent = "오늘 본문이 들어 있는 영상"; x.append(h);
+        nos.forEach(n => { const v = video(n, refFull(BB.refs[n - 1])); if (v) x.append(v); }); (box.querySelector(".bb-tot") || parts[0][1]).before(x);
+      }
       share.disabled = false;
       share.addEventListener("click", async () => {
-        const text = ["📖 성경통독 " + dText(iso)].concat(seqs.map(s => { const d = bbSum[seqNo(s)]; return "\n[" + refFull(refOf(s)) + "]" + (d && d.summary ? "\n" + d.summary.trim() : ""); })).join("\n");
+        const text = ["📖 성경통독 " + dText(iso)].concat(seqs.map((s, i) => { let t = sumOf(s); if (cust && i && t === sumOf(seqs[i - 1])) t = ""; return "\n[" + refText([s]) + "]" + (t ? "\n" + t.trim() : ""); }))
+          .concat(nos.some(urlOf) ? ["\n🎬 영상"] : [], nos.filter(urlOf).map(n => (nos.length > 1 ? refFull(BB.refs[n - 1]) + " " : "") + urlOf(n))).join("\n");
         if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
         try { await navigator.clipboard.writeText(text); toast("내용을 복사했어요. 카카오톡에 붙여넣기 하세요."); } catch (e) { toast("공유하지 못했어요. 다른 브라우저에서 열어 주세요."); }
       });
