@@ -346,6 +346,9 @@
     .qt-post { border-bottom: 1px solid #ddd; padding: 12px 2px; }
     .qt-post b { font-size: 15px; } .qt-post small { font-size: 12px; color: #999; margin-left: 6px; }
     .qt-post .qt-text { font-size: 15px; padding: 6px 0 0; }
+    .qt-heart { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: #777; line-height: 1.5; }
+    .qt-heart button { flex: none; min-height: 36px; padding: 5px 12px; font-size: 15px; border-color: #ddd; border-radius: 18px; }
+    .qt-heart button.on { border-color: #e03131; background: #fff5f5; color: #c92a2a; }
     .qt-pin { margin: 10px 0; padding: 14px; border: 1px solid #555; border-radius: 8px; background: #fafafa; display: flex; flex-direction: column; gap: 10px; }
     .qt-pin p { margin: 0; font-size: 14px; line-height: 1.6; color: #333; }
     .qt-pin .chk { flex-direction: row; align-items: center; gap: 8px; font-size: 14px; font-weight: 400; }
@@ -596,9 +599,9 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="bible-videos.js?v=6"></script>
-  <script src="../bible/bible-text.js?v=6"></script>
-  <script src="../update.js?v=6"></script>
+  <script src="bible-videos.js?v=7"></script>
+  <script src="../bible/bible-text.js?v=7"></script>
+  <script src="../update.js?v=7"></script>
   <script>
     // Supabase 프로젝트 주소와 공개 키. 공개 키라도 비밀번호 없이는 아무것도 읽거나 쓸 수 없어요.
     const SUPABASE_URL = "https://rkrzgrdeqyvuwdbhiumz.supabase.co";
@@ -1538,13 +1541,30 @@
       // 그사이 올라오거나 지워진 팀 묵상도 달력 표시에 맞춰요
       const has = r.posts.some(p => p.name !== me); [Q.M, Q.C].forEach(M => { if (M.month === day.slice(0, 7)) M.team = (M.team || []).filter(d => d !== day).concat(has ? day : []); }); qtDrawCal();
     }
+    // 하트: 한 사람이 글 하나에 한 번, 다시 누르면 거둬요. 누른 사람 이름도 보여요
+    function qtHeart(p) {
+      const Q = QT, day = Q.day, box = el2("div", "qt-heart"), names = el2("span");
+      const b = qtBtn("", "", async () => {
+        const me = qtMe(); if (!me) { toast("맨 아래에서 내 이름을 먼저 골라 주세요"); $("qtMine").scrollIntoView({ behavior: "smooth" }); return; }
+        b.disabled = true; let r = null;
+        try { r = await rpc("set_devotion_heart", { p_day: day, p_to: p.name, p_from: me, p_on: !p.hearts.includes(me) }); } catch (e) {}
+        b.disabled = false; if (r && r.ok) { p.hearts = r.hearts; paint(); return; }
+        if (r && r.error === "gone") { toast("그사이 내려간 글이에요."); if (QT === Q && Q.day === day) qtReload(); return; }
+        toast("하트를 저장하지 못했어요. 다시 눌러 주세요.");
+      });
+      const paint = () => {
+        const on = p.hearts.includes(qtMe()), n = p.hearts.length; b.textContent = (on ? "❤️" : "🤍") + (n ? " " + n : ""); b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", p.name + " 님 묵상에 하트" + (n ? " " + n + "개" : "")); names.textContent = p.hearts.join(", ");
+      };
+      p.hearts = p.hearts || []; paint(); box.append(b, names); return box;
+    }
     function qtDrawTeam() {
       const box = $("qtTeam"), me = qtMe(), posts = QT.D.posts.filter(p => p.name !== me); box.innerHTML = "";
       const h = el2("div", "qt-h"), n = el2("small"); h.append("팀 묵상", n); n.textContent = posts.length ? posts.length + "명" : ""; box.append(h);
       if (!posts.length) { const e = el2("div", "empty"); e.textContent = "아직 함께 보는 묵상이 없어요."; box.append(e); return; }
       posts.forEach(p => {
         const d = el2("div", "qt-post"), b = el2("b"), s = el2("small"), t = el2("div", "qt-text"); b.textContent = p.name; s.textContent = qtTime(p.updated); t.textContent = p.body;
-        d.append(b, s, t); box.append(d);
+        d.append(b, s, t, qtHeart(p)); box.append(d);
       });
     }
     function qtDrawMine(edit) {
@@ -1580,9 +1600,10 @@
         if (r && r.ok) { toast("지웠어요"); qtReload(); return; }
         del.disabled = false; toast(r && r.error === "conflict" ? "그사이 글이 바뀌었어요. 다시 불러올게요." : "지우지 못했어요. 다시 시도해 주세요."); if (r && r.error === "conflict") qtReload();
       });
+      const got = post.private ? [] : post.hearts || [], hearts = el2("div", "qt-heart"); hearts.textContent = "❤️ " + got.length + " · " + got.join(", ");
       acts.append(qtBtn("", "고치기", () => { qtDrawMine(true); }), del,
         qtBtn("kakao", "카톡 공유", () => sendText(["🌿 경건의 시간 " + dText(day), ref ? qtRef(ref).label : "", "\n" + post.body, "\n- " + post.name].filter(Boolean).join("\n"))));
-      wrap.append(b, t, s, acts); qtLinks(wrap);
+      wrap.append(b, t); if (got.length) wrap.append(hearts); wrap.append(s, acts); qtLinks(wrap);
     }
     function qtLinks(wrap) {
       if (!QT.D.open) return; const l = el2("div", "qt-links"), me = qtMe();
@@ -1627,7 +1648,7 @@
       const done = p => {   // 서버가 돌려준 글이 보낸 글과 같을 때만 임시로 남긴 글을 지워요
         qtDraft.del(day, me); toast(here() ? "저장했어요" : dText(day) + " 묵상을 저장했어요"); if (QT !== Q) return;
         [Q.M, Q.C].forEach(M => { if (M.month === day.slice(0, 7) && !M.mine.includes(day)) M.mine.push(day); });
-        if (here()) { Q.D.posts = Q.D.posts.filter(x => x.name !== me).concat(p); qtDrawMine(); } if ($("qtCal")) qtDrawCal();
+        if (here()) { p.hearts = (Q.D.posts.find(x => x.name === me) || {}).hearts || []; Q.D.posts = Q.D.posts.filter(x => x.name !== me).concat(p); qtDrawMine(); } if ($("qtCal")) qtDrawCal();
       };
       const send = async () => {
         const body = ta.value.trim(), priv = E.priv; if (!body || priv === null) return;
