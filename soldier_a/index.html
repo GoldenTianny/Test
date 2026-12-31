@@ -261,10 +261,8 @@
     .bb-form .bb-hol input { width: 20px; height: 20px; min-height: 0; padding: 0; margin: 0; flex: none; -webkit-appearance: auto; appearance: auto; accent-color: #2b5a8c; }
     .bb-hol small { color: #777; font-size: 13px; }
     .bb-rest button.on { background: #2b5a8c; border-color: #2b5a8c; color: #fff; font-weight: 700; }
-    .bb-fix { font-size: 13px; color: #b3541e; line-height: 1.6; padding: 10px; border: 1px solid #d9935f; border-radius: 6px; background: #fdf4ed; }
-    .bb-fix button { display: block; width: 100%; margin-top: 8px; padding: 10px 6px; font-size: 13px; color: #b3541e; border-color: #d9935f; background: #fff; }
-    .bb-fix.info, .bb-fix.info button { color: #1f4468; border-color: #c9d8e6; }
-    .bb-fix.info { background: #fff; }
+    .bb-auto { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; color: #555; display: flex; flex-direction: column; gap: 6px; }
+    .bb-auto b { min-height: 44px; display: flex; align-items: center; font-size: 15px; color: #1f4468; }
     .bb-c.rest { background: #f5f5f5; color: #999; }
     .bb-c.rest small { color: #999; }
     .bb-prev { font-size: 14px; color: #1f4468; line-height: 1.6; }
@@ -1102,14 +1100,11 @@
       const cal = el2("div", "bb-cal"), day = el2("div", "bb-day"); cal.id = "bpCal"; day.id = "bpDay";
       body.append(cal, day); drawCal(); drawDay();
     }
-    // 하루 장 수와 기간을 함께 정했을 때, 기간 안에 다 못 읽고 남는 장 수
-    const leftOver = (p, tr) => trTotal(tr) - upTo(p, tr, planDays(p));
     function goalBox() {
       const p = BP.plan, { n, late, T, parts } = bbCount(p, BP.done, BP.today), d = el2("div", "bb-goal");
       d.innerHTML = '<div class="g1"><b></b><button>목표 바꾸기</button></div><div class="g2"></div>';
       d.id = "bpGoal"; d.querySelector("b").textContent = planName(p);
-      d.querySelector(".g2").textContent = dDot(p.from) + " ~ " + dDot(p.to) + " · " + (isChap(p) ? "" : "365 읽기표 ") + bbPace(p) + (onText(p.rest) ? " · " + onText(p.rest) + "에 듣기" : "") + (p.rest && p.rest.hol ? " · 공휴일 쉼" : "")
-        + (parts.some(x => leftOver(p, x.tr) > 0) ? " · 이 기간에는 " + parts.filter(x => leftOver(p, x.tr) > 0).map(x => scopeName(x.tr.scope) + " " + (x.T - leftOver(p, x.tr)) + "장").join(", ") + "까지" : "");
+      d.querySelector(".g2").textContent = dDot(p.from) + " ~ " + dDot(p.to) + " · " + (isChap(p) ? "" : "365 읽기표 ") + bbPace(p) + (onText(p.rest) ? " · " + onText(p.rest) + "에 듣기" : "") + (p.rest && p.rest.hol ? " · 공휴일 쉼" : "");
       parts.forEach(x => {
         const g = el2("div", "g3"), bar = el2("div", "bb-bar"); g.innerHTML = "<span></span><span class='bb-tag'></span>"; bar.innerHTML = "<i></i>"; bar.firstChild.style.width = pct(x.n, x.T) + "%";
         g.firstChild.textContent = (x.tr.scope ? scopeName(x.tr.scope) + " " : "") + x.n + " / " + x.T + unit(p) + " (" + pct(x.n, x.T) + "%)";
@@ -1122,28 +1117,28 @@
     function planForm() {
       const old = BP.plan, d = el2("div", "bb-form"), start = BP.year + "-01-01";
       // 화면 상태: 구약·신약 저마다 { 횟수, 고른 책(없으면 전체), 하루 장수 }, by = std(읽기표) / day(하루 몇 장) / end(마치는 날)
-      // 하루 몇 장일 때 dayTo = 직접 고른 마치는 날(비어 있으면 다 읽는 날로 자동)
+      // 하루 몇 장이면 마치는 날은 고르지 않고, 다 읽는 날로 계산
       const side = (nt, per) => ({ nt, all: nt ? "nt" : "ot", reads: 1, books: null, per });
       const S = [side(false, 3), side(true, 1)];
       const off = new Set(old ? offDays(old.rest) : []);   // 안 듣는 요일
       let hol = !!(old && old.rest && old.rest.hol);   // 공휴일은 쉬기
-      let by = "std", why = "", dayTo = "", endTo = old ? old.to : BP.year + "-12-31";
+      let by = "std", why = "", endTo = old ? old.to : BP.year + "-12-31";
       if (old && isChap(old)) {
         S.forEach(x => { x.reads = 0; });
         old.tracks.forEach(tr => { const x = S[isNT(tr.scope) ? 1 : 0]; x.reads = tr.reads; if (tr.scope !== x.all) { x.books = new Set(tr.scope.split(",")); } if (tr.per) x.per = tr.per; });
         by = old.tracks[0].per ? "day" : "end";
-        if (by === "day") { endTo = BP.year + "-12-31"; if (endAfter(old.from, needDays(old.tracks), old.rest) !== old.to) dayTo = old.to; }
+        if (by === "day") endTo = BP.year + "-12-31";
       } else if (old) S.forEach(x => { x.reads = old.reads; });
       const row = i => '<div class="bb-side" data-i="' + i + '"><div class="bb-sh"><b>' + (i ? "신약" : "구약") + '</b><button type="button" class="bb-pick"></button></div>' +
         '<div class="bb-reads"><button type="button" data-n="0">안 함</button><button type="button" data-n="1">1독</button><button type="button" data-n="2">2독</button><button type="button" data-n="3">3독</button><select aria-label="' + (i ? "신약" : "구약") + ' 4독 이상"><option value="">더</option></select></div><div class="bb-books"></div></div>';
       const perRow = i => '<div class="bb-per" data-i="' + i + '"><b>' + (i ? "신약" : "구약") + '</b><button type="button" data-d="-1" aria-label="한 장 줄이기">−</button><input type="number" inputmode="numeric" min="1" max="150" aria-label="' + (i ? "신약" : "구약") + ' 하루 장 수"><span>장</span><button type="button" data-d="1" aria-label="한 장 늘리기">＋</button></div>';
       d.innerHTML = '<div class="bb-q">몇 번 읽을까요?</div>' + row(0) + row(1) +
-        '<div class="bb-q">하루 분량</div><div class="bb-seg"><button type="button" data-v="std">표준<small>365 읽기표</small></button><button type="button" data-v="day">하루 몇 장<small>장 수와 기간</small></button><button type="button" data-v="end">기간 맞춤<small>마치는 날 정하기</small></button></div>' +
+        '<div class="bb-q">하루 분량</div><div class="bb-seg"><button type="button" data-v="std">표준<small>365 읽기표</small></button><button type="button" data-v="day">하루 몇 장<small>장 수 정하기</small></button><button type="button" data-v="end">기간 맞춤<small>마치는 날 정하기</small></button></div>' +
         '<div class="bb-why"></div>' + perRow(0) + perRow(1) +
-        '<div class="two"><label>시작하는 날<input type="date"></label><label>마치는 날<input type="date"></label></div>' +
+        '<div class="two"><label>시작하는 날<input type="date"></label><label class="bb-to">마치는 날<input type="date"></label><div class="bb-auto">끝나는 날 (자동)<b></b></div></div>' +
         '<div class="bb-q">듣는 요일</div><div class="bb-rest">' + WEEK.map(w => '<button type="button" data-w="' + w + '" aria-label="' + DOW[w] + '요일">' + DOW[w] + '</button>').join("") + '</div>' +
         '<label class="bb-hol"><input type="checkbox"> 공휴일은 쉬기 <small>대체공휴일 포함</small></label>' +
-        '<div class="bb-prev"></div><div class="bb-fix"><div></div><button type="button" data-f="per"></button><button type="button" data-f="to"></button></div>' +
+        '<div class="bb-prev"></div>' +
         '<div class="bb-acts"><button type="button" class="del">목표 지우기</button><button type="button">취소</button><button type="button" class="primary">저장</button></div>';
       const q = x => d.querySelector(x), sides = [...d.querySelectorAll(".bb-side")], pers = [...d.querySelectorAll(".bb-per")], [from, to] = d.querySelectorAll('input[type="date"]'), prev = q(".bb-prev");
       const [del, cancel, save] = d.querySelectorAll(".bb-acts button");
@@ -1169,7 +1164,7 @@
             if (by === "day" && !(x.per >= 1 && x.per <= 150)) return nm + "의 하루 장 수를 1~150 사이로 적어 주세요."; }
           p.tracks = use.map(x => ({ scope: x.books ? scopeBooks(x.all).filter(k => x.books.has(k)).join(",") : x.all, reads: x.reads, per: by === "day" ? x.per : null }));
           p.reads = Math.max(...use.map(x => x.reads));
-          if (by === "day" && !(p.to = dayTo || endAfter(p.from, needDays(p.tracks), p.rest))) return "5년 안에 마치도록 하루 분량을 늘리거나, 마치는 날을 직접 골라 주세요.";
+          if (by === "day" && !(p.to = endAfter(p.from, needDays(p.tracks), p.rest))) return "5년 안에 마치도록 하루 분량을 늘려 주세요.";
         }
         if (!p.to) return "마치는 날을 골라 주세요.";
         if (p.to < p.from) return "마치는 날이 시작하는 날보다 빨라요.";
@@ -1188,23 +1183,11 @@
         d.querySelectorAll(".bb-seg button").forEach(b => { b.classList.toggle("on", b.dataset.v === by); b.disabled = b.dataset.v === "std" && !ok; });
         q(".bb-why").textContent = why; q(".bb-why").classList.toggle("hide", !why);
         d.querySelectorAll(".bb-rest button").forEach(b => { const on = !off.has(+b.dataset.w); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-        const p = build(), bad = typeof p === "string", fix = q(".bb-fix"); save.disabled = bad; fix.classList.add("hide");
-        const show = by !== "day" ? endTo : dayTo || (bad ? "" : p.to); if (to.value !== show && document.activeElement !== to) to.value = show;
+        const p = build(), bad = typeof p === "string", day = by === "day"; save.disabled = bad;
+        q(".bb-to").classList.toggle("hide", day); q(".bb-auto").classList.toggle("hide", !day); q(".bb-auto b").textContent = bad ? "–" : dDot(p.to);
+        if (to.value !== endTo && document.activeElement !== to) to.value = endTo;
         if (bad) { prev.textContent = p; return; }
-        const D = planDays(p), day1 = dayAt(p, 1), seqs = bbPortion(p, day1), per = isChap(p) && by === "day" ? p.tracks : [];
-        const ends = per.filter(tr => !leftOver(p, tr)).map(tr => [scopeName(tr.scope), dayAt(p, Math.ceil(trTotal(tr) / tr.per))]), short = per.filter(tr => leftOver(p, tr) > 0);
-        // 하루 장 수와 기간이 목표 횟수와 맞지 않을 때: 남거나 비는 만큼을 알려 주고, 어느 쪽이든 눌러서 맞추기
-        const last = ends.map(x => x[1]).sort().pop(), idle = !short.length && !!dayTo && last < p.to;
-        if (short.length || idle) {
-          const [msg, bPer, bTo] = fix.children, want = p.tracks.map(tr => { const n = Math.ceil(trTotal(tr) / D); return { i: isNT(tr.scope) ? 1 : 0, was: tr.per, n: idle ? Math.min(tr.per, n) : Math.max(tr.per, n) }; }).filter(x => x.n !== x.was);
-          const auto = endAfter(p.from, needDays(p.tracks), p.rest);
-          msg.textContent = idle ? dDot(last) + "에 다 마쳐서, 그 뒤로 " + dDot(p.to) + "까지는 읽을 분량이 없어요."
-            : dDot(p.to) + "까지 다 읽지 못해요. " + short.map(tr => scopeName(tr.scope) + " " + trTotal(tr) + "장 가운데 " + leftOver(p, tr) + "장").join(", ") + "이 남아요. 이대로 저장하면 남은 장은 일정에 들어가지 않아요.";
-          bPer.classList.toggle("hide", !want.length || want.some(x => x.n > 150)); bPer.textContent = "하루 " + want.map(x => (x.i ? "신약 " : "구약 ") + x.n + "장").join(" · ") + "으로 바꾸기";
-          bPer.onclick = () => { want.forEach(x => { S[x.i].per = x.n; pers[x.i].querySelector("input").value = x.n; }); };
-          bTo.classList.toggle("hide", !auto); if (auto) bTo.textContent = "마치는 날 바꾸기: " + dDot(auto); bTo.onclick = () => { dayTo = ""; };
-          fix.classList.remove("hide"); fix.classList.toggle("info", idle);
-        }
+        const D = planDays(p), day1 = dayAt(p, 1), seqs = bbPortion(p, day1), ends = isChap(p) && day ? p.tracks.map(tr => [scopeName(tr.scope), dayAt(p, Math.ceil(trTotal(tr) / tr.per))]) : [];
         prev.textContent = (isChap(p) ? p.tracks.map(tr => scopeName(tr.scope) + " " + tr.reads + "독(" + trTotal(tr) + "장)").join(" + ") + ". " : "")
           + (p.rest ? (onText(p.rest) ? onText(p.rest) + "마다 " : "") + (hol ? "공휴일은 빼고 " : "") + "모두 " + D + "일, " : D + "일 동안 ") + bbPace(p) + "씩 읽어요."
           + (ends.length ? " " + ends.map(([n, e]) => n + " " + dDot(e)).join(", ") + "에 마쳐요." : "") + (seqs.length ? " 첫날" + (day1 !== p.from ? "(" + dText(day1) + ")" : "") + "은 " + refText(seqs) + "이에요." : "")
@@ -1215,7 +1198,6 @@
         const b = e.target.closest("button"); if (!b || b.parentNode.className === "bb-acts") return;
         const sd = b.closest(".bb-side"), x = sd && S[+sd.dataset.i], pr = b.closest(".bb-per");
         if (b.dataset.w) { const w = +b.dataset.w; if (!off.delete(w)) { if (off.size < 6) off.add(w); else toast("듣는 요일을 하루는 골라 주세요"); } }
-        else if (b.dataset.f) { /* 누르면 바로 위에서 값이 바뀌고, 여기서는 다시 그리기만 */ }
         else if (b.dataset.n) x.reads = +b.dataset.n;
         else if (b.dataset.b) x.books.has(b.dataset.b) ? x.books.delete(b.dataset.b) : x.books.add(b.dataset.b);
         else if (b.classList.contains("bb-pick")) x.books = x.books ? null : new Set();
@@ -1225,7 +1207,7 @@
       });
       const hb = q(".bb-hol input"); hb.checked = hol; hb.addEventListener("change", () => { hol = hb.checked; paint(); });
       from.addEventListener("input", paint); to.addEventListener("blur", paint);
-      to.addEventListener("input", () => { if (by === "day") dayTo = to.value; else endTo = to.value; paint(); });
+      to.addEventListener("input", () => { endTo = to.value; paint(); });
       const send = async (p, msg) => {
         const P = BP; [del, save].forEach(b => b.disabled = true);
         let r = null; try { r = await rpc("save_bible_plan", { p_year: P.year, p_name: P.name, p_reads: p ? p.reads : 0, p_from: p ? p.from : null, p_to: p ? p.to : null, p_ver: old ? old.ver : "", p_tracks: p ? p.tracks : null, p_rest: p ? p.rest : null }); } catch (e) {}
