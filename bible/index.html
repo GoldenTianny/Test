@@ -119,7 +119,7 @@
     .bb-dh button { margin-left: auto; font-size: 13px; background: #fee500; border-color: #e5ce00; color: #3c1e1e; }
     .bb-all { width: 100%; margin-top: 10px; }
     .bb-p { border-bottom: 1px solid #ddd; padding: 14px 0; }
-    .bb-ph { display: flex; align-items: center; gap: 10px; }
+    .bb-ph { display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 1; background: #fff; padding: 6px 0; }
     .bb-ph div { flex: 1; min-width: 0; }
     .bb-ph b { display: block; font-size: 16px; line-height: 1.45; word-break: keep-all; }
     .bb-ph small { font-size: 12px; color: #777; }
@@ -159,6 +159,7 @@
 
   <script src="plan365.js"></script>
   <script src="../soldier_a/bible-videos.js"></script>
+  <script src="bible-text.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const el2 = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
@@ -511,7 +512,7 @@
         g.append(b);
       }
       const key = el2("div", "bb-key");
-      key.innerHTML = '<span><i style="background:#2b5a8c"></i>다 읽음</span><span><i style="background:#d3e2f1"></i>일부 읽음</span><span><i style="background:#fdf4ed;border-color:#d9935f"></i>못 읽은 날</span><span>날짜를 누르면 요약이 보여요</span>';
+      key.innerHTML = '<span><i style="background:#2b5a8c"></i>다 읽음</span><span><i style="background:#d3e2f1"></i>일부 읽음</span><span><i style="background:#fdf4ed;border-color:#d9935f"></i>못 읽은 날</span><span>날짜를 누르면 요약과 본문이 보여요</span>';
       cal.append(top, g, key);
     }
     async function drawDay() {
@@ -546,13 +547,18 @@
       // 영상: 표준은 그 회차의 365 영상 하나, 장 단위는 장마다 하나씩 (유튜브 주소만). [단추 글, 주소]
       const urlOf = n => { return URLS[n - 1] || ""; };
       const vidsOf = s => [cust ? [refText([s]), vidOf(...chOf(s))] : [refText([s]), urlOf(seqNo(s))]].filter(x => x[1]);
+      // 본문: 표준은 그 회차에 든 장들(시119:1-32 처럼 일부면 그 절만), 장 단위는 그 장 하나
+      const textOf = (k, c, r) => ({ no: BB_KEYS.indexOf(k) + 1, c, name: BB_BOOKS[k] + " " + c + (k === "시" ? "편" : "장"), ...(r ? { from: +r[1], to: +r[2] } : {}) });
+      const textsOf = s => cust ? [textOf(...chOf(s))] : (REFS[seqNo(s) - 1] || "").split(", ").flatMap(x => { const r = x.match(/:(\d+)-(\d+)$/); return refChs(x).map(([k, c]) => textOf(k, c, r)); });
       parts.forEach(([s, el]) => {
         const sum = el.querySelector(".bb-sum"), text = sumOf(s); sum.innerHTML = "";
         if (text) say(sum, text);
         else { const x = el2("div", "no"); x.textContent = failed ? "요약을 불러오지 못했어요. 날짜를 다시 눌러 주세요." : nos.some(n => (bbSum[n] || {}).summary) ? "이 장만 따로 적힌 요약이 없어요." : "요약은 준비 중이에요."; sum.append(x); }
         const x = el2("div", "bb-vids"); vidsOf(s).forEach(([t, u]) => { const a = el2("a", "bb-yt"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = "▶ " + (cust ? t + " 영상" : "그날 영상 보기"); x.append(a); });
         if (x.firstChild) sum.before(x);
+        BibleText.show(el, textsOf(s));
       });
+      box.append(BibleText.source());
       // 맞춤: 읽는 본문이 든 회차의 배경·비유는 아래에 접어서 (시편은 다른 본문에 딸린 요약이라 뺌)
       if (cust) [...new Set(seqs.filter(s => chOf(s)[0] !== "시").flatMap(s => daysOf(...chOf(s))))].forEach(n => {
         const t = bbExtra((bbSum[n] || {}).summary); if (!t) return;
