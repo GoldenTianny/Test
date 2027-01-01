@@ -614,9 +614,9 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="bible-videos.js?v=9"></script>
-  <script src="../bible/bible-text.js?v=9"></script>
-  <script src="../update.js?v=9"></script>
+  <script src="bible-videos.js?v=10"></script>
+  <script src="../bible/bible-text.js?v=10"></script>
+  <script src="../update.js?v=10"></script>
   <script>
     // Supabase 프로젝트 주소와 공개 키. 공개 키라도 비밀번호 없이는 아무것도 읽거나 쓸 수 없어요.
     const SUPABASE_URL = "https://rkrzgrdeqyvuwdbhiumz.supabase.co";
@@ -634,6 +634,7 @@
     let isAdmin = false;           // 관리자 비밀번호로 들어왔는지
     let tab = store.get(TAB_KEY) === "B" ? "B" : "A";
 
+    const sayCopied = (ok, ref) => toast(ok ? ref + " 복사했어요" : "복사하지 못했어요. 글자를 길게 눌러 복사해 주세요.");   // 절 복사 뒤 알림 (bible-text.js)
     function toast(msg) {
       $("toast").textContent = msg; $("toast").classList.add("show");
       setTimeout(() => $("toast").classList.remove("show"), 2600);
@@ -1210,7 +1211,7 @@
       BP.mon = BP.sel.slice(0, 7);
     }
     function drawPerson() {
-      const body = $("bpBody"); body.innerHTML = "";
+      const body = $("bpBody"); BibleText.clear(); body.innerHTML = "";
       if (BP.form) body.append(planForm()); else body.append(goalBox());
       const mine = el2("label", "bb-mine"); mine.innerHTML = '<input type="checkbox"> 이 휴대폰에서 내 이름으로 기억하기';
       mine.firstChild.checked = store.get(BB_ME) === BP.name;
@@ -1371,7 +1372,7 @@
       cal.append(top, g, key);
     }
     async function drawDay() {
-      const P = BP, iso = P.sel, box = $("bpDay"), seqs = bbPortion(P.plan, iso); box.innerHTML = "";
+      const P = BP, iso = P.sel, box = $("bpDay"), seqs = bbPortion(P.plan, iso); BibleText.clear(); box.innerHTML = "";
       const h = el2("div", "bb-dh"); h.innerHTML = "<span></span>"; h.firstChild.textContent = dText(iso) + (iso === P.today ? " · 오늘" + (seqs.length && seqs.every(x => P.done.has(x)) ? " 🍀 완독" : "") : ""); box.append(h);
       if (!seqs.length) { const e = el2("div", "status"); e.textContent = holOf(P.plan.rest, iso) ? "공휴일이라 쉬어요. (" + BB_HOL[iso] + ")" : isRest(P.plan.rest, iso) ? "듣는 요일이 아니에요." : "이날은 읽을 분량이 없어요."; box.append(e); return; }
       const share = el2("button"); share.textContent = "카톡 공유"; share.disabled = true; h.append(share);
@@ -1404,7 +1405,7 @@
       const urlOf = n => { const u = (bbSum[n] || {}).url || ""; return /^https:\/\/(youtu\.be|(www\.|m\.)?youtube\.com)\//.test(u) ? u : ""; };
       const vidsOf = s => [cust ? [refText([s]), vidOf(...chOf(s))] : [refText([s]), urlOf(seqNo(s))]].filter(x => x[1]);
       // 본문: 표준은 그 회차에 든 장들(시119:1-32 처럼 일부면 그 절만), 장 단위는 그 장 하나
-      const textOf = (k, c, r) => ({ no: BB_KEYS.indexOf(k) + 1, c, name: BB_BOOKS[k] + " " + c + (k === "시" ? "편" : "장"), ...(r ? { from: +r[1], to: +r[2] } : {}) });
+      const textOf = (k, c, r) => ({ no: BB_KEYS.indexOf(k) + 1, c, name: BB_BOOKS[k] + " " + c + (k === "시" ? "편" : "장"), book: BB_BOOKS[k], ...(r ? { from: +r[1], to: +r[2] } : {}) });
       const textsOf = s => cust ? [textOf(...chOf(s))] : (BB.refs[seqNo(s) - 1] || "").split(", ").flatMap(x => { const r = x.match(/:(\d+)-(\d+)$/); return refChs(x).map(([k, c]) => textOf(k, c, r)); });
       parts.forEach(([s, el]) => {
         const sum = el.querySelector(".bb-sum"), text = sumOf(s); sum.innerHTML = "";
@@ -1412,7 +1413,7 @@
         else { const x = el2("div", "no"); x.textContent = failed ? "요약을 불러오지 못했어요. 날짜를 다시 눌러 주세요." : nos.some(n => (bbSum[n] || {}).summary) ? "이 장만 따로 적힌 요약이 없어요." : "요약은 준비 중이에요."; sum.append(x); }
         const x = el2("div", "bb-vids"); vidsOf(s).forEach(([t, u]) => { const a = el2("a", "bb-yt"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = "▶ " + (cust ? t + " 영상" : "그날 영상 보기"); x.append(a); });
         if (x.firstChild) sum.before(x);
-        BibleText.show(el, textsOf(s));
+        BibleText.show(el, textsOf(s), { copy: sayCopied });
       });
       box.append(BibleText.source());
       // 맞춤: 읽는 본문이 든 회차의 배경·비유는 아래에 접어서 (시편은 다른 본문에 딸린 요약이라 뺌)
@@ -1541,7 +1542,7 @@
       b.textContent = W.ref ? R.label : "아직 말씀이 올라오지 않은 날이에요"; word.append(b);
       if (!W.ref) { const s = el2("span"); s.textContent = "묵상은 먼저 적어도 돼요."; word.append(s); }
       if (W.note) { const s = el2("span"); s.textContent = "🌏 " + W.note; word.append(s); }
-      if (R.texts.length) { BibleText.show(word, R.texts, { copy: (ok, ref) => toast(ok ? ref + " 복사했어요" : "복사하지 못했어요. 글자를 길게 눌러 복사해 주세요.") }); word.append(BibleText.source()); }
+      if (R.texts.length) { BibleText.show(word, R.texts, { copy: sayCopied }); word.append(BibleText.source()); }
       const mine = el2("div"), team = el2("div"); mine.id = "qtMine"; team.id = "qtTeam";
       box.append(word, team, mine); qtDrawCal(); return qtLoad();
     }
@@ -1633,7 +1634,6 @@
     function qtView(wrap, post) {
       const day = QT.day, b = el2("span", "qt-badge" + (post.private ? " me" : "")), t = el2("div", "qt-text"), s = el2("div", "qt-st"), acts = el2("div", "qt-acts");
       b.textContent = post.private ? "🔒 나만 보기" : "👥 팀 모두 보기"; t.textContent = post.body; s.textContent = "✓ " + qtTime(post.updated) + " 저장됨";
-      const ref = (QT.M.days[day] || {}).ref;
       const del = qtBtn("del", "지우기", async () => {
         if (!confirm(dText(day) + " 묵상을 지울까요? 지우면 되돌릴 수 없어요.")) return; del.disabled = true;
         const r = await qtSend(day, post.name, "", post.private, post.ver);
@@ -1642,7 +1642,7 @@
       });
       const got = post.private ? [] : post.hearts || [], hearts = el2("div", "qt-heart"); hearts.textContent = "❤️ " + got.length + " · " + got.join(", ");
       acts.append(qtBtn("", "고치기", () => { qtDrawMine(true); }), del,
-        qtBtn("kakao", "카톡 공유", () => sendText(["🌿 경건의 시간 " + dText(day), ref ? qtRef(ref).label : "", "\n" + post.body, "\n- " + post.name].filter(Boolean).join("\n"))));
+        qtBtn("kakao", "카톡 공유", () => sendText("🌿 경건의 시간 " + dText(day) + "\n\n" + post.body)));
       wrap.append(b, t); if (got.length) wrap.append(hearts); wrap.append(s, acts); qtLinks(wrap);
     }
     function qtLinks(wrap) {

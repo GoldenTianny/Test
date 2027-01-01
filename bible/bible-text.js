@@ -2,7 +2,7 @@
 // 고친 뒤 웹에 올리기 전에 맨 위 폴더의 sh bump.sh 를 실행해 주세요. (휴대폰에 남은 옛 파일 대신 새 파일을 받게)
 // 처음에는 접혀 있고, 장 이름을 누르면 펼쳐져요. 본문은 krv/책 번호/장 번호.txt 에 장마다 따로 있고, 펼친 장만 받아와요. (본문 설명은 krv/README.txt)
 // 쓰는 법: BibleText.show(붙일 곳, [{ no: 책 번호 1~66, name: "시편 119편", c: 119, from: 1, to: 32 }])   from·to 는 장의 일부만 읽는 날에만
-//          세 번째에 { copy: 알림 띄우는 함수 } 를 주면 절을 눌러 골라서 복사할 수 있어요. (솔져팀 경건의 시간. 목록에 book: "시편" 도 넣기) 화면을 옮길 때는 BibleText.clear()
+//          세 번째에 { copy: 알림 띄우는 함수 } 를 주면 절을 눌러 골라서 복사할 수 있어요. (목록에 book: "시편" 도 넣기) 화면을 옮길 때는 BibleText.clear()
 window.BibleText = (() => {
   const BASE = new URL("krv/", document.currentScript.src).href;
   const got = {};              // 받아 둔 장: "19/119" → [{ a, b, t }]  (a~b절, 시편 표제는 a = 0)
